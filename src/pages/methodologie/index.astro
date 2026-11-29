@@ -1,15 +1,11 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import Bandeau from '../../components/Bandeau.astro';
 ---
 <Layout title="Indemnité de licenciement : la méthode de calcul détaillée" description="L'ordre exact du calcul : salaire de référence, barème légal par tranche d'ancienneté, préavis et congés payés, avec les textes qui fixent chaque étape.">
-  <div class="max-w-6xl mx-auto">
-    <nav class="text-sm text-gray-500 mb-6">
-      <a href="/" class="hover:text-primary">Accueil</a>
-      <span class="mx-2">/</span>
-      <span class="text-gray-800">Méthodologie</span>
-    </nav>
+  <Bandeau crumbs={[{ href: '/', label: 'Accueil' }, { label: 'Méthodologie' }]}><h1 class="text-3xl md:text-4xl font-extrabold text-white">Comment l’indemnité de licenciement est calculée sur ce site</h1></Bandeau>
 
-    <h1 class="text-3xl font-bold text-gray-900 mb-6">Comment l’indemnité de licenciement est calculée sur ce site</h1>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
     <section class="mb-8">
       <h2 class="text-xl font-semibold text-gray-800 mb-3">Le salaire de référence, d’abord</h2>

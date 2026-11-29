@@ -209,5 +209,7 @@ const ogImage = `${siteUrl}/og/${cheminOg || 'accueil'}.png`;
         }
       });
     </script>
+    {/* Tableaux plus larges que l'écran (recette du 2026-11-28) : le cadre qui défile reçoit data-indice-defilement, le texte de l'indice est écrit en CSS ; jamais dans un îlot React. */}
+    <script is:inline set:html={`(function(){function v(){document.querySelectorAll('main table').forEach(function(t){if(t.closest('astro-island'))return;var b=t.closest('.overflow-x-auto')||t;var d=b.scrollWidth-b.clientWidth>4;if(d)b.setAttribute('data-indice-defilement','');else b.removeAttribute('data-indice-defilement')})}addEventListener('load',v);addEventListener('resize',v)})();`} />
   </body>
 </html>

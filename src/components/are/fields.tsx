@@ -49,12 +49,19 @@ export function NumberField({ id, label, value, onChange, unit, max = 1e9, decim
 export function SelectField({ id, label, value, onChange, options, help }: {
   id: string; label: string; value: string; onChange: (v: string) => void; options: Array<[string, string]>; help?: ReactNode;
 }) {
+  // Liste de la trame : le choix s'affiche en entier (sur 2 lignes s'il le faut) ; le vrai <select>, transparent, le recouvre.
+  const choisi = options.find(([v]) => v === value)?.[1] ?? '';
   return (
     <div className="grid grid-rows-subgrid row-span-3 gap-1">
       <label htmlFor={id} className="block text-sm font-semibold text-gray-800">{label}</label>
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={`${champ} px-3`} aria-describedby={help ? `${id}-help` : undefined}>
-        {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-      </select>
+      <div className="relative self-start rounded-lg border border-gray-300 bg-white text-gray-900 has-[select:focus-visible]:ring-2 has-[select:focus-visible]:ring-primary-500">
+        <span aria-hidden="true" data-choix className="flex min-h-[calc(3rem-2px)] items-center py-0.5 pl-3 pr-10 text-[0.9rem] leading-[1.2] [overflow-wrap:anywhere]">{choisi}</span>
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)} aria-describedby={help ? `${id}-help` : undefined}
+          className="absolute -inset-px cursor-pointer appearance-none rounded-lg bg-transparent pl-3 pr-10 opacity-0 focus:outline-none">
+          {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+        <svg className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M5 7.5l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </div>
       <p id={`${id}-help`} className="text-xs text-gray-600">{help}</p>
     </div>
   );

@@ -3,6 +3,7 @@ import LegalIdentity from '../../../components/LegalIdentity.astro';
 import { CONTACT_EMAIL } from '../../../data/site-config';
 import Layout from '../../../layouts/Layout.astro';
 import '../../../styles/global.css';
+import Bandeau from '../../../components/Bandeau.astro';
 ---
 
 <Layout
@@ -12,8 +13,8 @@ import '../../../styles/global.css';
   lang="en"
   alternates={{ fr: '/mentions-legales/', en: '/en/legal-notice/' }}
 >
+  <Bandeau><h1 class="text-3xl md:text-4xl font-extrabold text-white">Legal notice</h1></Bandeau>
   <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <h1 class="text-3xl font-extrabold text-gray-900 mb-8">Legal notice</h1>
 
     <div class="prose prose-lg max-w-none">
       <h2>Publisher</h2>

@@ -136,20 +136,16 @@ import AnalyseAnciennete from '../components/AnalyseAnciennete.astro';
   canonical={`/indemnite-licenciement-${entry.slug}-ans/`}
   schema={combinedSchema}
 >
-  <!-- Breadcrumb -->
-  <nav data-chrome class="bg-white border-b border-gray-100" aria-label="Fil d'Ariane">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-      <ol class="flex items-center gap-2 text-sm text-gray-500">
-        <li><a href="/" class="hover:text-primary-700 transition-colors">Calculateur</a></li>
-        <li class="text-gray-300">/</li>
-        <li class="text-gray-900 font-medium">Indemnité après {entry.annees} {ans}</li>
-      </ol>
-    </div>
-  </nav>
-
-  <!-- Hero -->
-  <section class="bg-gradient-to-b from-primary-700 to-primary-800 text-white py-4 md:py-6">
+  <!-- Hero : fil d'Ariane, titre et chapeau dans un seul bandeau (recette du 2026-11-28) -->
+  <section data-bandeau class="bg-gradient-to-b from-primary-700 to-primary-800 text-white pt-3 pb-4 md:pb-6">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <nav data-chrome aria-label="Fil d'Ariane" class="mb-2">
+        <ol class="flex flex-wrap items-center gap-x-2 text-sm text-primary-100">
+          <li><a href="/" class="text-primary-100 underline hover:text-white">Calculateur</a></li>
+          <li aria-hidden="true">/</li>
+          <li class="text-white font-medium" aria-current="page">Indemnité après {entry.annees} {ans}</li>
+        </ol>
+      </nav>
       <h1 class="text-[1.7rem] md:text-4xl font-extrabold leading-tight text-white">
         Indemnité de licenciement après {entry.annees} {ans}
       </h1>
@@ -176,7 +172,7 @@ import AnalyseAnciennete from '../components/AnalyseAnciennete.astro';
 
   <!-- §21 : le paragraphe qu'un moteur de réponse peut reprendre, avant tout
        le reste du corps. Le héros ne fait qu'une phrase : il ne s'extrait pas. -->
-  <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
     <p class="text-gray-700 leading-relaxed">{CITABLE_ANCIENNETE[entry.annees]}</p>
   </section>
 
@@ -226,7 +222,7 @@ import AnalyseAnciennete from '../components/AnalyseAnciennete.astro';
     <!-- §6 : ce que cette ancienneté change, et rien qui vaille pour une autre.
        Les sept pages partageaient 89 % de leur texte, les chiffres étant
        neutralisés avant comparaison. -->
-  <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
     {(ANGLES[entry.annees] ?? []).map((a) => (
       <div class="mb-8">
         <h2 class="text-2xl font-bold text-gray-900 mb-4">{a.titre}</h2>
@@ -344,7 +340,7 @@ import AnalyseAnciennete from '../components/AnalyseAnciennete.astro';
 
     </div>
     <AnalyseAnciennete annees={entry.annees} />
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div>
       <!-- FAQ -->
       <h2 class="text-2xl font-bold text-gray-900 mt-10 mb-6" id="faq">
         Questions fréquentes - Licenciement après {entry.annees} {ans}
@@ -455,7 +451,7 @@ import AnalyseAnciennete from '../components/AnalyseAnciennete.astro';
             class="bg-white rounded-lg border border-gray-200 p-3 text-center hover:border-primary-400 hover:shadow-md transition-all"
           >
             <span class="text-2xl font-bold text-primary-700">{jalon.annees}</span>
-            <span class="block text-xs text-gray-500 mt-1">ans d'ancienneté</span>
+            <span class="block text-xs text-gray-500 mt-1">{jalon.annees > 1 ? 'ans' : 'an'} d'ancienneté</span>
           </a>
         ))}
       </div>

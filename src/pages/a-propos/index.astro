@@ -9,20 +9,14 @@ const breadcrumbSchema = {
     { "@type": "ListItem", "position": 2, "name": "A propos", "item": "https://indemnitelicenciement.fr/a-propos/" }
   ]
 };
+import Bandeau from '../../components/Bandeau.astro';
 ---
 <Layout title="Qui publie ce calculateur d’indemnité et pourquoi le faire" description="Qui édite ce simulateur, sur quelles sources officielles il repose, comment les barèmes sont tenus à jour et quelles limites connaître avant de s’y fier.">
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
 
-  <div class="max-w-6xl mx-auto px-4 py-8">
-    <nav class="text-sm text-gray-500 mb-4">
-      <ol class="flex items-center gap-2">
-        <li><a href="/" class="hover:text-gray-700">Accueil</a></li>
-        <li>/</li>
-        <li class="text-gray-800 font-medium">A propos</li>
-      </ol>
-    </nav>
+  <Bandeau crumbs={[{ href: '/', label: 'Accueil' }, { label: 'A propos' }]}><h1 class="text-3xl md:text-4xl font-extrabold text-white">A propos d'Indemnité Licenciement</h1></Bandeau>
 
-    <h1 class="text-3xl font-bold text-gray-900 mb-6">A propos d'Indemnité Licenciement</h1>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
     <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
       <h2 class="text-xl font-semibold text-gray-800 mb-4">Qui sommes-nous ?</h2>

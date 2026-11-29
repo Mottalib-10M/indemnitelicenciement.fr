@@ -184,7 +184,7 @@ export default function LicenciementCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto" id="calculateur">
-      <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-clip">
         {/* Header */}
         <div className="bg-gradient-to-r from-primary-700 to-primary-600 px-5 py-3 md:px-6 md:py-4 text-white">
           <h2 className="text-xl md:text-2xl font-bold text-white">
@@ -197,7 +197,7 @@ export default function LicenciementCalculator() {
 
         <div className="lg:grid lg:grid-cols-2 lg:items-start">
         {/* Form */}
-        <form className="p-5 md:p-6" onSubmit={(e) => { e.preventDefault(); handleCalcul(); }}>
+        <form data-calc-form className="p-5 md:p-6" onSubmit={(e) => { e.preventDefault(); handleCalcul(); }}>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5">
             <InputField
               label="Salaire brut mensuel"

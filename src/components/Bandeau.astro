@@ -1,0 +1,18 @@
+---
+/**
+ * Bandeau des pages intérieures (recette « bandeau unique », 2026-11-28) : le fil d'Ariane, le titre et
+ * le chapeau dans un seul conteneur peint, du même dégradé que le héros de l'accueil et des guides.
+ */
+interface Props { crumbs?: Array<{ href?: string; label: string }>; label?: string }
+const { crumbs = [], label = 'Fil d’Ariane' } = Astro.props;
+---
+<section data-bandeau class="bg-gradient-to-b from-primary-700 to-primary-800 text-white pt-6 pb-10">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    {crumbs.length > 0 && (
+      <nav aria-label={label} class="text-primary-100 text-sm mb-4">
+        {crumbs.map((c, i) => (<>{i > 0 && <span class="mx-2" aria-hidden="true">›</span>}{c.href ? <a href={c.href} class="text-primary-100 hover:text-white transition-colors">{c.label}</a> : <span class="text-white" aria-current="page">{c.label}</span>}</>))}
+      </nav>
+    )}
+    <slot />
+  </div>
+</section>

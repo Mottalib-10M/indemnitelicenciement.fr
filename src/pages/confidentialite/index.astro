@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import '../../styles/global.css';
 import SourcesOfficielles from '../../components/SourcesOfficielles.astro';
 import { CONTACT_EMAIL, GA4_ID, LEGAL } from '../../data/site-config';
+import Bandeau from '../../components/Bandeau.astro';
 ---
 
 <Layout
@@ -11,8 +12,8 @@ import { CONTACT_EMAIL, GA4_ID, LEGAL } from '../../data/site-config';
   canonical="/confidentialite/"
   alternates={{ fr: '/confidentialite/', en: '/en/privacy/' }}
 >
+  <Bandeau><h1 class="text-3xl md:text-4xl font-extrabold text-white">Politique de Confidentialité</h1></Bandeau>
   <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <h1 class="text-3xl font-extrabold text-gray-900 mb-8">Politique de Confidentialité</h1>
 
     <div class="prose prose-lg max-w-none">
       <p>

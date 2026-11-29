@@ -264,3 +264,13 @@ select:not([multiple]):not([size]), select[size="1"] {
 :where(form, div, fieldset):has(> .grid-rows-subgrid) { align-content: start; }
 /* Dans une grille, le cadre du formulaire s'arrête sous ses champs au lieu de s'étirer à la hauteur du résultat. */
 .grid > form:has(> .grid-rows-subgrid) { align-self: start; }
+
+/* Simulateur de l'accueil : le formulaire, plus court que le résultat, reste en vue pendant la lecture du résultat (au lieu d'un vide de 600 px sous la colonne) ; seulement si l'écran est assez haut pour le montrer entier. */
+@media (min-width:1024px) and (min-height:820px) { [data-calc-form] { position:sticky; top:4.5rem; align-self:start; } }
+
+/* Tableaux sur mobile : un tableau de texte défile dans sa propre largeur, avec l'indice posé par le script de fin de Layout. */
+@media (max-width: 767px) {
+  .chomage-prose table { display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  [data-indice-defilement]::before { content:"Faites glisser pour voir tout le tableau \2192"; display:block; position:sticky; left:0; font-size:.75rem; line-height:1.3; font-weight:600; color:#4b5563; padding:0 0 .25rem; }
+  html[lang^="en"] [data-indice-defilement]::before { content:"Swipe to see the whole table \2192"; }
+}
