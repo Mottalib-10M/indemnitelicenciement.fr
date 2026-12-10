@@ -17,7 +17,7 @@ function make(locale: 'fr-FR' | 'en-GB') {
     eur0, eur2, pc, n,
     min: eur2(A.min_daily), fixe: eur2(A.fixed_part), var: pc(A.rate_variable), flat: pc(A.rate_flat), cap75: pc(A.max_ratio_sjr),
     plafondSalaire: eur0(A.pass_monthly * A.salary_cap_pass), pass: eur0(A.pass_monthly),
-    coef: n(A.modulation.coefficient), chomage: pc(A.modulation.unemployment_rate_t2_2026 / 100), seuilCfd: pc(A.modulation.trigger_rate / 100), hausseCfd: n(A.modulation.trigger_quarterly_rise, 1),
+    coef: n(A.modulation.coefficient), chomage: pc(A.modulation.unemployment_rate_last / 100), seuilCfd: pc(A.modulation.trigger_rate / 100), hausseCfd: n(A.modulation.trigger_quarterly_rise, 1),
     cap55: n(A.duration_cap_days.under_55, 0), cap5556: n(A.duration_cap_days['55_56'], 0), cap57: n(A.duration_cap_days['57_plus'], 0),
     cfd55: n(A.duration_cap_days_cfd.under_55, 0), cfd5556: n(A.duration_cap_days_cfd['55_56'], 0), cfd57: n(A.duration_cap_days_cfd['57_plus'], 0),
     minDuree: n(A.min_duration_days, 0), minPrimo: n(A.primo.min_duration_days, 0),

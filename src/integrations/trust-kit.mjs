@@ -126,6 +126,10 @@ function deshallow(cwd) {
   git(['fetch', '--unshallow', '--quiet']) || git(['fetch', '--unshallow', '--quiet'], cwd);
 }
 
+// Chemin de page → date de son dernier changement, lu par le sitemap (lastmod par page, MASTERFACTORY IV.8.2).
+// trustKit doit précéder sitemap() dans astro.config : les hooks build:done s'enchaînent dans cet ordre.
+export const pageDates = new Map();
+
 export default function trustKit(opts) {
   const localeOf = (path) => {
     const l = (opts.i18n || []).find((x) => path.startsWith(x.prefix)) || opts;
@@ -136,7 +140,7 @@ export default function trustKit(opts) {
 
   const dateOf = (entry) => {
     const paths = [entry];
-    if (/\[.+\]/.test(entry)) paths.push('src/data', 'src/content');   // route dynamique : ses données aussi
+    if (/\[.+\]/.test(entry)) paths.push('src/data', 'src/content', 'src/lib');   // route dynamique : ses données aussi
     return git(['log', '-1', '--format=%cs', '--', ...paths], root) || git(['log', '-1', '--format=%cs'], root);
   };
 
@@ -159,6 +163,7 @@ export default function trustKit(opts) {
             let html = await readFile(f, 'utf8');
             if (/<meta[^>]+robots[^>]+noindex/i.test(html) || html.includes('data-trust-kit')) continue;
             const path = f.split('/dist')[1]?.replace(/index\.html$/, '') || '/';
+            pageDates.set(path, date);
             const { t, lang, about, method } = localeOf(path);
             const dateTexte = dateLisible(date, lang);
             // Date en haut seulement sur une page de lecture (Article déclaré) ; sur un

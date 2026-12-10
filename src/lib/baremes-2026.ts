@@ -1,7 +1,7 @@
 /**
  * Barèmes 2026, Indemnité de licenciement et droits du salarié
  * Sources (vérifiées le 2026-10-02) : Code du travail ; arrêté fixant le plafond de la Sécurité sociale
- * pour 2026 (4 005 € par mois, 48 060 € par an) ; relèvement du SMIC au 1er janvier 2026 puis revalorisation automatique du 1er juin 2026 (12,31 €)
+ * pour 2026 (4 005 € par mois, 48 060 € par an) ; relèvement du SMIC au 1er janvier 2026, revalorisation automatique du 1er juin 2026 (12,31 €) puis relèvement anticipé du 1er décembre 2026 (12,51 €, décret n° 2026-1082 du 25 novembre 2026, service-public.gouv.fr F2300 relu le 2026-12-10)
  * (12,02 € l'heure) ; Unédic pour l'ARE (montants en vigueur depuis le 1er juillet 2025, non revalorisés
  * au 1er juillet 2026 ; durées issues de la convention du 15 novembre 2024, applicables depuis le 1er avril 2025).
  * Jusqu'au 2026-10-01 ce fichier portait le plafond de 2024, le SMIC de novembre 2024 et les durées d'avant 2023.
@@ -10,8 +10,8 @@
 // =============================================================================
 // SMIC et plafonds 2026
 // =============================================================================
-export const SMIC_BRUT_MENSUEL = 1867.02; // 12,31 EUR x 151,67 h, depuis le 1er juin 2026 (1 823,03 EUR de janvier à mai)
-export const SMIC_BRUT_HORAIRE = 12.31;
+export const SMIC_BRUT_MENSUEL = 1897.35; // 12,51 EUR x 151,67 h, depuis le 1er décembre 2026, décret n° 2026-1082 (12,31 EUR de juin à novembre)
+export const SMIC_BRUT_HORAIRE = 12.51;
 export const PLAFOND_SS_MENSUEL = 4005;
 export const PLAFOND_SS_ANNUEL = PLAFOND_SS_MENSUEL * 12;
 

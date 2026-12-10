@@ -1,5 +1,6 @@
 ---
 import Consent from '../components/Consent.astro';
+import { CONTACT_EMAIL } from '../data/site-config';
 import '../styles/global.css';
 interface Props {
   title: string;
@@ -181,6 +182,7 @@ const ogImage = `${siteUrl}/og/${cheminOg || 'accueil'}.png`;
               <li><a href={en ? '/en/privacy/' : '/confidentialite/'} class="text-primary-200 hover:text-white transition-colors">{en ? 'Privacy policy' : 'Politique de confidentialité'}</a></li>
               <li><a href="/methodologie/" class="text-primary-200 hover:text-white transition-colors">{en ? 'Methodology (French)' : 'Méthodologie'}</a></li>
               <li><a href="/widget/" class="text-primary-200 hover:text-white transition-colors">{en ? 'Embed the calculator' : 'Intégrer le calculateur'}</a></li>
+              <li><a href={`mailto:${CONTACT_EMAIL}`} class="text-primary-200 hover:text-white transition-colors">Contact</a></li>
             </ul>
           </div>
         </div>

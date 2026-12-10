@@ -284,7 +284,7 @@ export const ancienneteData: AncienneteEntry[] = [
 // =============================================================================
 
 const exempleSalaires = [
-  { salaireBrut: 1867, salaireLabel: 'SMIC (~1 867 €)' },
+  { salaireBrut: Math.round(SMIC_BRUT_MENSUEL), salaireLabel: `SMIC (~${Math.round(SMIC_BRUT_MENSUEL).toLocaleString('fr-FR').replace(/\u202f/g, ' ')} €)` },
   { salaireBrut: 2500, salaireLabel: '2 500 €' },
   { salaireBrut: 4000, salaireLabel: '4 000 €' },
 ];

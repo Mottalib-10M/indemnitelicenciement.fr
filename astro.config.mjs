@@ -1,5 +1,5 @@
 import { defineConfig } from 'astro/config';
-import trustKit from './src/integrations/trust-kit.mjs';
+import trustKit, { pageDates } from './src/integrations/trust-kit.mjs';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
@@ -45,7 +45,9 @@ export default defineConfig({
       // Pages anglaises (2026-10-03) : bandeau de date et pied en anglais ; la méthode du simulateur est sur la page elle-même.
       i18n: [{ prefix: '/en/', lang: 'en', about: '/a-propos/', method: '/en/unemployment-benefit/#method' }] }), react(),
     // /embed/ : page d'iframe en noindex, hors sitemap
-    sitemap({ filter: (page) => !new URL(page).pathname.startsWith('/embed/') })],
+    sitemap({ filter: (page) => !new URL(page).pathname.startsWith('/embed/'),
+      // lastmod = date du dernier commit de CETTE page (trust-kit), jamais une date commune
+      serialize: (item) => { const d = pageDates.get(new URL(item.url).pathname); if (d) item.lastmod = d; return item; } })],
   vite: {
     plugins: [tailwindcss()],
   },

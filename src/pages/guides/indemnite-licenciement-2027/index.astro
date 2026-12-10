@@ -20,11 +20,11 @@ const cas = [[2500, 4], [3000, 12], [4500, 20]] as const;
 const faq = [
   {
     q: "Le calcul de l'indemnité légale de licenciement change-t-il en 2027 ?",
-    a: "Non. La formule de l'article R1234-2 du Code du travail reste la même : un quart de mois de salaire par année d'ancienneté jusqu'à dix ans, puis un tiers de mois par année au-delà, à partir de huit mois d'ancienneté. Aucun texte publié au 22 novembre 2026 ne la modifie. Une indemnité versée en janvier 2027 se calcule donc exactement comme en 2026, sur le salaire de référence du salarié.",
+    a: "Non. La formule de l'article R1234-2 du Code du travail reste la même : un quart de mois de salaire par année d'ancienneté jusqu'à dix ans, puis un tiers de mois par année au-delà, à partir de huit mois d'ancienneté. Aucun texte publié au 10 décembre 2026 ne la modifie. Une indemnité versée en janvier 2027 se calcule donc exactement comme en 2026, sur le salaire de référence du salarié.",
   },
   {
     q: 'Quel est le plafond de la Sécurité sociale en 2027 ?',
-    a: `${eur(PLAFOND_SS_MENSUEL_2027)} par mois et ${eur(P27)} par an, contre ${eur(PLAFOND_SS_MENSUEL)} et ${eur(P26)} en 2026, selon le montant annoncé et repris par service-public.gouv.fr le 19 octobre 2026. L'arrêté qui le fixe officiellement n'était pas encore paru au Journal officiel le 22 novembre 2026. Ce plafond sert à calculer les limites d'exonération de l'indemnité, pas son montant.`,
+    a: `${eur(PLAFOND_SS_MENSUEL_2027)} par mois et ${eur(P27)} par an, contre ${eur(PLAFOND_SS_MENSUEL)} et ${eur(P26)} en 2026, fixés par l'arrêté du 18 novembre 2026, paru au Journal officiel du 28 novembre 2026. Ce plafond sert à calculer les limites d'exonération de l'indemnité, pas son montant.`,
   },
   {
     q: 'Une indemnité versée en janvier 2027 profite-t-elle des plafonds 2027 ?',
@@ -50,7 +50,7 @@ const breadcrumbSchema = {
 
 <Layout
   title="Indemnité de licenciement 2027 : calcul et plafonds PASS"
-  description={`Indemnité de licenciement en 2027 : même formule qu'en 2026, plafond de la Sécurité sociale annoncé à ${eur(P27)}, exonération sociale portée à ${eur(2 * P27)}.`}
+  description={`Indemnité de licenciement en 2027 : même formule qu'en 2026, plafond de la Sécurité sociale fixé par arrêté à ${eur(P27)}, exonération sociale portée à ${eur(2 * P27)}.`}
   canonical="/guides/indemnite-licenciement-2027/"
   schema={schema}
 >
@@ -73,7 +73,7 @@ const breadcrumbSchema = {
 
   <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
     <p class="text-gray-700 leading-relaxed">
-      Pour un licenciement notifié en 2027, l'indemnité légale reste fixée par l'article R1234-2 du Code du travail : un quart de mois de salaire par année d'ancienneté jusqu'à dix ans, un tiers de mois par année au-delà, dès huit mois d'ancienneté ininterrompue. Aucun texte publié au 22 novembre 2026 ne change cette formule, ni le salaire de référence, qui reste la moyenne la plus favorable entre les douze et les trois derniers mois. Ce qui bouge au 1er janvier 2027, c'est le plafond annuel de la Sécurité sociale, annoncé à {eur(P27)} contre {eur(P26)} en 2026. Il fixe les limites d'exonération de la part supra-légale : {eur(2 * P27)} pour les cotisations sociales, {eur(6 * P27)} pour l'impôt sur le revenu, et {eur(10 * P27)} au-delà desquels toute l'indemnité est soumise à cotisations. L'arrêté qui fixe ce plafond n'était pas encore paru au Journal officiel à cette date.
+      Pour un licenciement notifié en 2027, l'indemnité légale reste fixée par l'article R1234-2 du Code du travail : un quart de mois de salaire par année d'ancienneté jusqu'à dix ans, un tiers de mois par année au-delà, dès huit mois d'ancienneté ininterrompue. Aucun texte publié au 10 décembre 2026 ne change cette formule, ni le salaire de référence, qui reste la moyenne la plus favorable entre les douze et les trois derniers mois. Ce qui bouge au 1er janvier 2027, c'est le plafond annuel de la Sécurité sociale, fixé à {eur(P27)} contre {eur(P26)} en 2026. Il fixe les limites d'exonération de la part supra-légale : {eur(2 * P27)} pour les cotisations sociales, {eur(6 * P27)} pour l'impôt sur le revenu, et {eur(10 * P27)} au-delà desquels toute l'indemnité est soumise à cotisations. Ce plafond est fixé par l'arrêté du 18 novembre 2026, paru au Journal officiel du 28 novembre 2026.
     </p>
   </section>
 
@@ -81,7 +81,7 @@ const breadcrumbSchema = {
     <div class="prose prose-slate max-w-none">
       <h2 class="text-2xl font-bold text-gray-900 mt-4 mb-4">Indemnité de licenciement : les plafonds 2026 et 2027</h2>
       <p>
-        Le plafond de la Sécurité sociale sert de mesure à trois limites qui ne touchent que les indemnités supérieures au minimum légal ou conventionnel. Le tableau les calcule avec le plafond de 2026, fixé par arrêté, et avec celui de 2027, tel qu'il a été annoncé et repris par service-public.gouv.fr.
+        Le plafond de la Sécurité sociale sert de mesure à trois limites qui ne touchent que les indemnités supérieures au minimum légal ou conventionnel. Le tableau les calcule avec le plafond de 2026, fixé par arrêté, et avec celui de 2027, fixé par l'arrêté du 18 novembre 2026.
       </p>
       <div class="overflow-x-auto my-6">
         <table class="w-full border-collapse not-prose">
@@ -89,7 +89,7 @@ const breadcrumbSchema = {
             <tr class="bg-primary-700 text-white">
               <th class="p-3 text-left font-semibold text-white">Limite</th>
               <th class="p-3 text-right font-semibold text-white">2026</th>
-              <th class="p-3 text-right font-semibold text-white">2027 (annoncé)</th>
+              <th class="p-3 text-right font-semibold text-white">2027</th>
             </tr>
           </thead>
           <tbody class="bg-white">
@@ -119,7 +119,7 @@ const breadcrumbSchema = {
 
       <h2 class="text-2xl font-bold text-gray-900 mt-10 mb-4">Trois exemples de calcul pour 2027</h2>
       <p>
-        L'indemnité légale ne dépend que du salaire de référence et de l'ancienneté. À salaire égal, elle est la même en 2027 qu'en 2026 ; elle augmente seulement si le salaire a été revalorisé. Le SMIC de 2027, qui sert de plancher aux plus bas salaires, n'est pas encore connu : sa revalorisation du 1er janvier est décidée en décembre.
+        L'indemnité légale ne dépend que du salaire de référence et de l'ancienneté. À salaire égal, elle est la même en 2027 qu'en 2026 ; elle augmente seulement si le salaire a été revalorisé. Le SMIC, qui sert de plancher aux plus bas salaires, a été relevé à 12,51 € de l'heure au 1er décembre 2026 (décret n° 2026-1082 du 25 novembre 2026) ; un complément au 1er janvier 2027 n'interviendra que si la revalorisation légale dépasse ce montant.
       </p>
       <div class="overflow-x-auto my-6">
         <table class="w-full border-collapse not-prose">
@@ -147,7 +147,7 @@ const breadcrumbSchema = {
 
       <h2 class="text-2xl font-bold text-gray-900 mt-10 mb-4">Ce qui reste à confirmer</h2>
       <p>
-        Deux chiffres de 2027 manquent au 22 novembre 2026 : l'arrêté qui fixe le plafond de la Sécurité sociale, attendu avant la fin de l'année, et le SMIC du 1er janvier 2027. Cette page sera mise à jour dès leur parution au Journal officiel. Les indemnités de chômage relèvent d'un autre calendrier, celui de l'assurance chômage, dont le <a href="/simulateur-chomage/">simulateur</a> suit les montants en vigueur.
+        Le plafond de la Sécurité sociale pour 2027 est désormais fixé par arrêté. Un seul chiffre reste à confirmer : un éventuel complément de revalorisation du SMIC au 1er janvier 2027, au-delà des 12,51 € en vigueur depuis le 1er décembre 2026. Cette page sera mise à jour dès sa parution au Journal officiel. Les indemnités de chômage relèvent d'un autre calendrier, celui de l'assurance chômage, dont le <a href="/simulateur-chomage/">simulateur</a> suit les montants en vigueur.
       </p>
     </div>
 
@@ -156,7 +156,9 @@ const breadcrumbSchema = {
       <ul class="space-y-1 text-sm text-gray-600">
         <li>Article R1234-2 du Code du travail, calcul de l'indemnité légale de licenciement</li>
         <li>Article 80 duodecies du Code général des impôts, exonération fiscale des indemnités de rupture</li>
-        <li>Service-public.gouv.fr, <a href="https://www.service-public.gouv.fr/particuliers/actualites/A15386" class="text-primary-600 hover:underline" target="_blank" rel="noopener">plafond de la Sécurité sociale pour 2027</a> (19 octobre 2026)</li>
+        <li>Service-public.gouv.fr, <a href="https://www.service-public.gouv.fr/particuliers/actualites/A15386" class="text-primary-600 hover:underline" target="_blank" rel="noopener">plafond de la Sécurité sociale pour 2027</a> (mis à jour le 2 décembre 2026)</li>
+        <li>Légifrance, <a href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055159295" class="text-primary-600 hover:underline" target="_blank" rel="noopener">arrêté du 18 novembre 2026 portant fixation du plafond de la Sécurité sociale pour l'année 2027</a> (JO du 28 novembre 2026)</li>
+        <li>Service-public.gouv.fr, <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F2300" class="text-primary-600 hover:underline" target="_blank" rel="noopener">montant du Smic</a> (décret n° 2026-1082 du 25 novembre 2026)</li>
         <li>BOSS (Bulletin officiel de la Sécurité sociale), <a href="https://boss.gouv.fr" class="text-primary-600 hover:underline" target="_blank" rel="noopener">boss.gouv.fr</a></li>
       </ul>
     </div>
