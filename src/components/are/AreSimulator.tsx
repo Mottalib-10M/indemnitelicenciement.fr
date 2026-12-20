@@ -30,7 +30,7 @@ const T = {
     locale: 'fr-FR', salaire: 'Salaire brut mensuel moyen', salaireHelp: 'Primes comprises, hors indemnités de rupture',
     age: 'Âge à la fin du contrat', mois: 'Mois travaillés sur les 24 derniers mois', moisHelp: (r: number, ref: number) => `${r} mois retenus sur ${ref} (36 dès 55 ans)`,
     motif: 'Fin du contrat', motifs: [['licenciement', 'Licenciement (motif personnel)'], ['economique', 'Licenciement économique'], ['rupture_conventionnelle', 'Rupture conventionnelle'], ['fin_cdd', 'Fin de CDD ou de mission'], ['demission_legitime', 'Démission légitime'], ['demission', 'Démission non légitime']] as Array<[string, string]>,
-    anc: 'Ancienneté dans l’entreprise', ancUnit: 'ans', indem: 'Indemnité de rupture perçue', indemHelp: (l: string) => `Indemnité légale calculée : ${l}. Laissez 0 si vous touchez le minimum.`,
+    anc: 'Ancienneté dans l’entreprise', ancUnit: 'ans', indem: 'Indemnité de rupture perçue', indemHelp: (l: string) => `Sans le préavis ni les congés payés (ces derniers vont dans les options avancées). Indemnité légale calculée : ${l}. Laissez 0 si vous touchez le minimum.`,
     plus: 'Options avancées : congés payés, inscription, CSG, outre-mer', iccp: 'Indemnité de congés payés (ICCP)', iccpHelp: 'Ligne « indemnité compensatrice de congés payés » du solde de tout compte',
     insc: 'Jours entre la fin du contrat et l’inscription', inscHelp: 'Les droits ne sont jamais rétroactifs', primo: 'Première ouverture de droits depuis 20 ans', non: 'Non', oui: 'Oui', primoHelp: '5 mois suffisent (fin de contrat dès le 1er avril 2026)',
     date: 'Date de fin du contrat (rupture conventionnelle)', dates: [['apres', 'À partir du 1er septembre 2026'], ['avant', 'Avant le 1er septembre 2026']] as Array<[string, string]>,
@@ -45,7 +45,8 @@ const T = {
     dureeT: 'Durée des droits', jours: 'jours', moisU: 'mois', regleD: { coefficient: `jours de la période × ${FR.coef}`, minimum: 'durée minimale garantie', plafond_age: 'plafond selon l’âge', plafond_rc: 'plafond rupture conventionnelle' },
     prolong: (j: number) => `À 55 ans et plus, prolongation possible de ${j} jours sur demande à France Travail.`,
     degT: 'À partir du 7e mois', degTxt: (x: string) => `Dégressivité de ${FR.deg} : ${x} net par mois`, degNon: 'Pas de dégressivité',
-    calT: 'Premier jour indemnisé', calJ: (j: number) => `${j} jours après la fin du contrat`, dc: 'Différé congés payés', ds: `Différé spécifique (supra-légal ÷ ${FR.div})`, att: 'Délai d’attente', supra: 'Part supra-légale retenue',
+    calT: 'Premier jour indemnisé', calJ: (j: number) => `${j} jours après la fin du contrat`, dc: 'Différé congés payés', ds: `Différé spécifique (supra-légal ÷ ${FR.div})`, att: 'Délai d’attente', supra: 'Part supra-légale retenue', percu: 'Indemnité perçue saisie', legaleL: 'Indemnité légale, non retenue',
+    preavis: 'Le préavis n’entre dans aucun différé : payé sans être travaillé, il repousse la fin du contrat, point de départ de ce calendrier.',
     total: 'Total net sur toute la durée', totalB: 'Total brut',
     copier: 'Copier le résultat', copie: 'Copié', partager: 'Copier le lien', imprimer: 'Imprimer', maxMsg: (m: string) => `Plafond de saisie : ${m}`,
     hyp: 'Hypothèses : emploi continu sur la période, temps plein, montants en vigueur depuis le 1er juillet 2025 (non revalorisés au 1er juillet 2026). Estimation indicative ; France Travail notifie le montant exact.', methode: 'Méthode et sources',
@@ -55,7 +56,7 @@ const T = {
     locale: 'en-GB', salaire: 'Average gross monthly salary', salaireHelp: 'Bonuses included, termination payments excluded',
     age: 'Age when the contract ends', mois: 'Months worked in the last 24 months', moisHelp: (r: number, ref: number) => `${r} of ${ref} months counted (36 from age 55)`,
     motif: 'How the job ended', motifs: [['licenciement', 'Dismissal (personal grounds)'], ['economique', 'Economic redundancy'], ['rupture_conventionnelle', 'Mutual termination (rupture conventionnelle)'], ['fin_cdd', 'End of fixed-term or temp contract'], ['demission_legitime', 'Resignation for a legitimate reason'], ['demission', 'Ordinary resignation']] as Array<[string, string]>,
-    anc: 'Length of service with the employer', ancUnit: 'yrs', indem: 'Termination payment received', indemHelp: (l: string) => `Statutory severance computed: ${l}. Leave 0 if you get the minimum.`,
+    anc: 'Length of service with the employer', ancUnit: 'yrs', indem: 'Termination payment received', indemHelp: (l: string) => `Without notice pay or holiday pay (holiday pay: advanced options). Statutory severance computed: ${l}. Leave 0 if you get the minimum.`,
     plus: 'Advanced options: holiday pay, registration, CSG, overseas', iccp: 'Payment in lieu of untaken leave (ICCP)', iccpHelp: 'The “indemnité compensatrice de congés payés” line on your final pay slip',
     insc: 'Days between contract end and registration', inscHelp: 'Benefit is never backdated', primo: 'First claim in 20 years', non: 'No', oui: 'Yes', primoHelp: '5 months are enough (contracts ending from 1 April 2026)',
     date: 'Contract end date (mutual termination)', dates: [['apres', 'On or after 1 September 2026'], ['avant', 'Before 1 September 2026']] as Array<[string, string]>,
@@ -70,7 +71,8 @@ const T = {
     dureeT: 'Length of entitlement', jours: 'days', moisU: 'months', regleD: { coefficient: `days in the period × ${EN.coef}`, minimum: 'guaranteed minimum', plafond_age: 'age-based cap', plafond_rc: 'mutual termination cap' },
     prolong: (j: number) => `From age 55 you can ask France Travail for up to ${j} extra days.`,
     degT: 'From month 7', degTxt: (x: string) => `${EN.deg} degressivity: ${x} net a month`, degNon: 'No degressivity',
-    calT: 'First paid day', calJ: (j: number) => `${j} days after the contract ends`, dc: 'Holiday pay deferral', ds: `Specific deferral (extra-statutory ÷ ${EN.div})`, att: 'Waiting period', supra: 'Extra-statutory part counted',
+    calT: 'First paid day', calJ: (j: number) => `${j} days after the contract ends`, dc: 'Holiday pay deferral', ds: `Specific deferral (extra-statutory ÷ ${EN.div})`, att: 'Waiting period', supra: 'Extra-statutory part counted', percu: 'Termination payment entered', legaleL: 'Statutory severance, not counted',
+    preavis: 'Notice pay is in no deferral: paid but not worked, it pushes back the contract end date, where this timeline starts.',
     total: 'Net total over the whole claim', totalB: 'Gross total',
     copier: 'Copy result', copie: 'Copied', partager: 'Copy link', imprimer: 'Print', maxMsg: (m: string) => `Input limit: ${m}`,
     hyp: 'Assumptions: continuous full-time work over the period, amounts in force since 1 July 2025 (not uprated on 1 July 2026). Estimate only; France Travail notifies the exact figure.', methode: 'Method and sources',
@@ -139,10 +141,13 @@ export default function AreSimulator({ lang = 'fr' }: { lang?: Lang }) {
   // Téléphone : tant que le résultat est sous l'écran, une barre collante en bas montre le chiffre clé (RECETTE §5, 2026-10-11).
   const carte = useRef<HTMLDivElement>(null);
   const [dessous, setDessous] = useState(false);
+  // Pendant une saisie, la barre se retire : sur téléphone, avec le clavier ouvert, elle recouvrait le champ actif.
+  const [saisie, setSaisie] = useState(false);
   useEffect(() => {
     const el = carte.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(([e]) => setDessous(!e.isIntersecting && e.boundingClientRect.top > 0));
+    // Marge basse : une carte qui ne dépasse que de quelques pixels sous l'écran (tablette en paysage) compte comme cachée.
+    const io = new IntersectionObserver(([e]) => setDessous(!e.isIntersecting && e.boundingClientRect.top > 0), { rootMargin: '0px 0px -96px 0px' });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -152,7 +157,7 @@ export default function AreSimulator({ lang = 'fr' }: { lang?: Lang }) {
 
   return (
     <div data-chrome className="not-prose rounded-xl border border-gray-200 bg-white" id="simulateur">
-      <form className="p-5 md:p-6" onSubmit={(e) => e.preventDefault()}>
+      <form className="p-5 md:p-6" onSubmit={(e) => e.preventDefault()} onFocus={() => setSaisie(true)} onBlur={() => setSaisie(false)}>
         <div className="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
           <NumberField id="are-s" label={t.salaire} value={v.s} onChange={set('s')} unit="€" max={500000} locale={t.locale} help={t.salaireHelp} maxMsg={t.maxMsg} />
           <NumberField id="are-a" label={t.age} value={v.a} onChange={set('a')} unit={lang === 'fr' ? 'ans' : 'yrs'} max={70} locale={t.locale} maxMsg={t.maxMsg} />
@@ -209,11 +214,14 @@ export default function AreSimulator({ lang = 'fr' }: { lang?: Lang }) {
                 <p className="font-semibold text-gray-700">{t.calT}</p>
                 <p className="tabular-nums mt-1 text-2xl font-bold text-gray-900">{t.calJ(r.premierJour)}</p>
                 <table className="mt-2 w-full"><tbody>
+                  {v.ind > 0 && <tr className="border-t border-gray-100"><td className="py-1 text-gray-700">{t.percu}</td><td className="tabular-nums py-1 text-right">{eur(v.ind)}</td></tr>}
+                  {v.ind > 0 && <tr className="border-t border-gray-100"><td className="py-1 text-gray-700">{t.legaleL}</td><td className="tabular-nums whitespace-nowrap py-1 text-right">− {eur(Math.min(legale, v.ind))}</td></tr>}
                   <tr className="border-t border-gray-100"><td className="py-1 text-gray-700">{t.supra}</td><td className="tabular-nums py-1 text-right">{eur(supra)}</td></tr>
                   <tr className="border-t border-gray-100"><td className="py-1 text-gray-700">{t.ds}</td><td className="tabular-nums py-1 text-right">{num(r.differeSpecifique)} {t.jours}</td></tr>
                   <tr className="border-t border-gray-100"><td className="py-1 text-gray-700">{t.dc}</td><td className="tabular-nums py-1 text-right">{num(r.differeConges)} {t.jours}</td></tr>
                   <tr className="border-t border-gray-100"><td className="py-1 text-gray-700">{t.att}</td><td className="tabular-nums py-1 text-right">{num(r.attente)} {t.jours}</td></tr>
                 </tbody></table>
+                <p className="mt-2 text-xs text-gray-700">{t.preavis}</p>
               </div>
               <p className="text-gray-800"><span className="font-semibold">{t.total} : </span><span className="tabular-nums">{eur(r.totalNet)}</span> · {t.totalB} : <span className="tabular-nums">{eur(r.totalBrut)}</span></p>
             </div>
@@ -229,9 +237,9 @@ export default function AreSimulator({ lang = 'fr' }: { lang?: Lang }) {
           <p className="mt-1">{t.hyp} <a href={t.methodeHref} className="text-primary-700 underline">{t.methode}</a></p>
         </details>
       </div>
-      {dessous && (
+      {dessous && !saisie && (
         <button type="button" aria-hidden="true" tabIndex={-1} onClick={() => carte.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-          className="fixed inset-x-0 bottom-0 z-40 flex items-baseline justify-between gap-3 border-t border-primary-200 bg-primary-50 px-4 py-3 text-left shadow-lg lg:hidden">
+          className="fixed inset-x-0 bottom-0 z-40 flex items-baseline justify-between gap-3 border-t border-primary-200 bg-primary-50 px-4 py-3 text-left shadow-lg xl:hidden">
           <span className="text-sm font-medium text-gray-700">{r.eligible ? t.head : t.nonEligible}</span>
           {r.eligible && <span className="tabular-nums text-xl font-bold text-primary-700">{eur(r.netteMensuelle)}</span>}
         </button>
