@@ -295,3 +295,16 @@ describe('avis du 2026-12-20 : postes séparés selon le sort du préavis', () =
     expect(r.differeSpecifiqueJours).toBe(Math.floor(5000 / 111.8));
   });
 });
+
+import { getSpec } from './mini-specs';
+describe('mini-simulateurs : hypothèse du préavis affichée (5 ans, 2 500 €)', () => {
+  it('total avec préavis non travaillé et total sans préavis, même hypothèse que le simulateur', () => {
+    for (const k of ['legale', 'total']) {
+      const o = getSpec(k).run({ s: 2500, a: 5 });
+      expect(o.note).toContain('préavis non travaillé, dispense décidée par l’employeur');
+      const sans = o.rows.find(([l]) => l === 'Total sans préavis, congés compris')![1].replace(/\s/g, '');
+      const avec = (k === 'total' ? o.head[1] : o.rows.find(([l]) => l.startsWith('Total, préavis'))![1]).replace(/\s/g, '');
+      expect(Number(avec.replace('€', '')) - Number(sans.replace('€', ''))).toBe(5000);
+    }
+  });
+});
