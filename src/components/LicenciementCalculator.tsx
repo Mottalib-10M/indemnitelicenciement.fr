@@ -1,5 +1,8 @@
 import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { simulerLicenciement, type LicenciementInput, type LicenciementResult } from '../lib/engine';
+import { simulerLicenciement, type LicenciementInput, type LicenciementResult, type ModePreavis } from '../lib/engine';
+
+// Saisie française : « 2500,50 » vaut 2 500,50 (parseFloat seul s'arrêtait à la virgule).
+const nb = (t: string) => parseFloat(t.replace(',', '.')) || 0;
 
 // Montant rond : sans décimales ; sinon deux décimales (« 1 686,60 € », pas « 1 686,6 € »).
 function formatEuros(amount: number): string {
@@ -114,11 +117,17 @@ function ResultCard({
   title,
   amount,
   subtitle,
+  calcul,
+  statut,
   highlight = false,
 }: {
   title: string;
   amount: number;
   subtitle?: string;
+  /** Le calcul du poste, en clair */
+  calcul?: string;
+  /** Ce qui conditionne le versement du poste */
+  statut?: React.ReactNode;
   highlight?: boolean;
 }) {
   return (
@@ -137,7 +146,9 @@ function ResultCard({
       >
         {formatEuros(amount)}
       </p>
+      {calcul && <p data-calcul className="text-xs text-gray-700 mt-1 tabular-nums">Calcul : {calcul}</p>}
       {subtitle && <p className="text-xs text-gray-500 mt-1">{subtitle}</p>}
+      {statut && <p data-statut className="text-xs text-gray-600 mt-1">{statut}</p>}
     </div>
   );
 }
@@ -151,23 +162,58 @@ export default function LicenciementCalculator() {
   const [age, setAge] = useState('35');
   const [supraLegale, setSupraLegale] = useState('0');
   const [joursConges, setJoursConges] = useState('0');
+  const [preavis, setPreavis] = useState<ModePreavis>('dispense');
+  // Retour sur la page : les champs reviennent. Ils sont gardés dans le navigateur le temps de la
+  // session (sessionStorage), jamais dans l'adresse ni dans une mesure. Lus après le premier rendu.
+  const premier = useRef(true);
+  useEffect(() => {
+    try {
+      const g = JSON.parse(sessionStorage.getItem('calc_licenciement') || 'null');
+      if (!Array.isArray(g) || g.length !== 9) return;
+      setSalaireBrut(String(g[0])); setSalaire3Mois(String(g[1])); setAncienneteAnnees(String(g[2])); setAncienneteMois(String(g[3]));
+      setCadre(g[4] === true); setAge(String(g[5])); setSupraLegale(String(g[6])); setJoursConges(String(g[7]));
+      if (['dispense', 'travaille', 'demande', 'faute'].includes(g[8])) setPreavis(g[8]);
+    } catch { /* stockage refusé ou illisible : valeurs par défaut */ }
+  }, []);
+  useEffect(() => {
+    if (premier.current) { premier.current = false; return; }
+    try { sessionStorage.setItem('calc_licenciement', JSON.stringify([salaireBrut, salaire3Mois, ancienneteAnnees, ancienneteMois, cadre, age, supraLegale, joursConges, preavis])); } catch { /* stockage refusé */ }
+  }, [salaireBrut, salaire3Mois, ancienneteAnnees, ancienneteMois, cadre, age, supraLegale, joursConges, preavis]);
+  // Une seule mesure, sans aucune valeur : le passage volontaire vers l'estimation du chômage. Une fois par session.
+  const mesurePassage = () => {
+    try {
+      if (sessionStorage.getItem('mesure_passage_estimation_are')) return;
+      sessionStorage.setItem('mesure_passage_estimation_are', '1');
+      (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'passage_estimation_are');
+    } catch { /* stockage refusé : pas de mesure */ }
+  };
   // Le résultat se calcule à chaque saisie et se voit à côté des champs, sans défiler
   // (RECETTE §5, règle du 2026-10-11) ; le bouton amène au résultat sur téléphone.
   const result: LicenciementResult = useMemo(() => {
     const input: LicenciementInput = {
-      salaireBrutMensuel: parseFloat(salaireBrut) || 0,
-      salaireBrut3DerniersMois: salaire3Mois ? parseFloat(salaire3Mois) : undefined,
+      salaireBrutMensuel: nb(salaireBrut),
+      salaireBrut3DerniersMois: salaire3Mois ? nb(salaire3Mois) : undefined,
       ancienneteAnnees: parseInt(ancienneteAnnees) || 0,
       ancienneteMois: parseInt(ancienneteMois) || 0,
       cadre,
       age: parseInt(age) || 30,
-      indemniteSupraLegale: parseFloat(supraLegale) || 0,
+      indemniteSupraLegale: nb(supraLegale),
       joursCongesAcquis: parseInt(joursConges) || 0,
+      preavis,
     };
 
     return simulerLicenciement(input);
-  }, [salaireBrut, salaire3Mois, ancienneteAnnees, ancienneteMois, cadre, age, supraLegale, joursConges]);
+  }, [salaireBrut, salaire3Mois, ancienneteAnnees, ancienneteMois, cadre, age, supraLegale, joursConges, preavis]);
   const showResults = true;
+  // Le calcul de chaque poste, écrit en clair sous son montant.
+  const moisAnc = (parseInt(ancienneteAnnees) || 0) * 12 + (parseInt(ancienneteMois) || 0);
+  const ref = formatEuros(result.salaireReference);
+  const calculLegale = result.indemniteLegale <= 0 ? undefined
+    : moisAnc <= 120 ? `${ref} × 1/4 × ${formatAnciennete(0, moisAnc)}`
+    : `${ref} × 1/4 × 10 ans + ${ref} × 1/3 × ${formatAnciennete(0, moisAnc - 120)}`;
+  const calculPreavis = result.preavisMois > 0 ? `${ref} × ${result.preavisMois} mois` : undefined;
+  const noteCadre = cadre && result.preavisMois === 3 ? ' Trois mois : durée courante des conventions collectives pour les cadres ; la loi prévoit 1 ou 2 mois.' : '';
+  const jc = parseInt(joursConges) || 0;
   const resultat = useRef<HTMLDivElement>(null);
   const handleCalcul = useCallback(() => {
     resultat.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -230,6 +276,7 @@ export default function LicenciementCalculator() {
               max={50}
               step={1}
               suffix="ans"
+              help="À la fin du préavis. Le droit, lui, s’apprécie à l’envoi de la lettre : 8 mois au moins."
             />
             <InputField
               label="Ancienneté (mois supplémentaires)"
@@ -273,29 +320,41 @@ export default function LicenciementCalculator() {
               help="Montant négocié au-delà du légal"
             />
 
-            {/* Cadre toggle */}
+            <div className="mb-4">
+              <label htmlFor="preavis" className="block text-sm font-semibold text-gray-700 mb-1">Préavis</label>
+              <select id="preavis" value={preavis} onChange={(e) => setPreavis(e.target.value as ModePreavis)}
+                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 bg-white">
+                <option value="dispense">Non travaillé, dispense décidée par l’employeur</option>
+                <option value="travaille">Travaillé jusqu’à son terme</option>
+                <option value="demande">Dispense à ma demande, acceptée par l’employeur</option>
+                <option value="faute">Aucun : faute grave ou lourde</option>
+              </select>
+              <p className="mt-1 text-xs text-gray-500">Le préavis n’est payé en indemnité que si l’employeur vous en dispense.</p>
+            </div>
+
+            {/* Cadre : le bouton fait 44 px de haut (surface de toucher), la glissière garde sa taille */}
             <div className="mb-4 flex items-center">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">
+                <span id="cadre-libelle" className="block text-sm font-semibold text-gray-700">
                   Statut cadre
-                </label>
+                </span>
                 <button
                   type="button"
                   onClick={() => setCadre(!cadre)}
-                  className={`relative inline-flex h-7 w-14 items-center rounded-full transition-colors ${
-                    cadre ? 'bg-primary-600' : 'bg-gray-300'
-                  }`}
+                  className="inline-flex h-11 w-16 items-center rounded-full"
                   aria-pressed={cadre}
-                  aria-label="Statut cadre"
+                  aria-labelledby="cadre-libelle"
                 >
-                  <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition-transform ${
-                      cadre ? 'translate-x-8' : 'translate-x-1'
-                    }`}
-                  />
+                  <span className={`relative inline-flex h-7 w-14 items-center rounded-full transition-colors ${cadre ? 'bg-primary-600' : 'bg-gray-300'}`}>
+                    <span
+                      className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition-transform ${
+                        cadre ? 'translate-x-8' : 'translate-x-1'
+                      }`}
+                    />
+                  </span>
                 </button>
-                <p className="mt-1 text-xs text-gray-500">
-                  {cadre ? 'Cadre, préavis 3 mois' : 'Non-cadre'}
+                <p className="text-xs text-gray-500">
+                  {cadre ? 'Cadre : préavis de 3 mois, durée courante des conventions collectives' : 'Non-cadre : préavis légal'}
                 </p>
               </div>
             </div>
@@ -320,7 +379,7 @@ export default function LicenciementCalculator() {
                       Non éligible à l'indemnité légale
                     </p>
                     <p className="text-accent-700 mt-1 text-sm">
-                      {result.motifNonEligible}. Le préavis, les congés payés et le chômage restent dus.
+                      {result.motifNonEligible}. Les congés payés acquis restent dus. {preavis === 'faute' ? 'Il n’y a pas de préavis.' : 'Le préavis dépend de sa durée et de son sort, détaillés ci-dessous.'} Le chômage est une estimation : France Travail décide après votre inscription.
                     </p>
                   </div>
                 )}
@@ -331,14 +390,17 @@ export default function LicenciementCalculator() {
                 {/* Summary Card */}
                 <div className="bg-gradient-to-r from-primary-700 to-primary-600 rounded-xl p-5 text-white mb-5 shadow-lg">
                   <p className="text-primary-100 text-sm font-medium">
-                    Total estimatif des indemnités
+                    Total estimatif des sommes de rupture
                   </p>
                   <p className="text-4xl font-bold mt-2">
                     {formatEuros(result.totalIndemnites)}
                   </p>
                   <p className="text-primary-200 text-sm mt-2">
-                    Salaire de référence retenu : {formatEuros(result.salaireReference)}/mois
+                    <a href="/glossaire/#salaire-de-reference" className="underline text-primary-100 hover:text-white">Salaire de référence</a> retenu : {formatEuros(result.salaireReference)}/mois
                     {' · '}Ancienneté : {formatAnciennete(parseInt(ancienneteAnnees) || 0, parseInt(ancienneteMois) || 0)}
+                  </p>
+                  <p data-total-contenu className="text-primary-100 text-xs mt-2">
+                    Ce total additionne l’indemnité de licenciement, l’indemnité compensatrice de préavis, les congés payés et le supra-légal. Le salaire d’un préavis travaillé et l’allocation chômage n’y entrent pas.
                   </p>
                 </div>
 
@@ -348,23 +410,31 @@ export default function LicenciementCalculator() {
                     title="Indemnité légale de licenciement"
                     amount={result.indemniteLegale}
                     subtitle="Art. R1234-2 Code du travail"
+                    calcul={calculLegale}
+                    statut="Due à partir de 8 mois d’ancienneté à l’envoi de la lettre, sauf faute grave ou lourde. Si votre convention collective prévoit davantage, c’est son montant qui s’applique."
                     highlight
                   />
                   <ResultCard
-                    title="Indemnité compensatrice de préavis"
-                    amount={result.indemniteCompensatricePreavis}
-                    subtitle={result.preavisMois > 0 ? `${result.preavisMois} mois de préavis` : 'Pas de préavis légal avant 6 mois'}
+                    title={preavis === 'travaille' ? 'Salaire du préavis travaillé' : 'Indemnité compensatrice de préavis'}
+                    amount={preavis === 'travaille' ? result.salairePreavis : result.indemniteCompensatricePreavis}
+                    calcul={preavis === 'dispense' || preavis === 'travaille' ? calculPreavis : undefined}
+                    statut={preavis === 'faute' ? 'Pas de préavis en cas de faute grave ou lourde.'
+                      : result.preavisMois === 0 ? 'Avant 6 mois d’ancienneté, la durée du préavis vient de la convention collective ou de l’usage : elle n’est pas calculée ici.'
+                      : preavis === 'travaille' ? `Salaire normal, versé chaque mois du préavis : il n’entre pas dans le total de rupture.${noteCadre}`
+                      : preavis === 'demande' ? `Non due : la dispense vient de vous et l’employeur l’a acceptée (préavis de ${result.preavisMois} mois non payé).${noteCadre}`
+                      : `Versée parce que l’employeur vous dispense du préavis ; la date de fin du contrat ne change pas.${noteCadre}`}
                   />
                   <ResultCard
                     title="Indemnité de congés payés"
                     amount={result.indemniteCongesPayes}
-                    subtitle="Méthode du 1/10e"
+                    calcul={jc > 0 ? `${formatEuros(nb(salaireBrut) * 12)} × 10 % × ${jc}/30 jours` : undefined}
+                    statut="Due quel que soit le motif de la rupture, pour les jours acquis et non pris. Méthode du dixième ; le maintien de salaire s’applique s’il est plus favorable."
                   />
                   {result.indemniteSupraLegale > 0 && (
                     <ResultCard
                       title="Indemnité supra-légale"
                       amount={result.indemniteSupraLegale}
-                      subtitle="Montant négocié"
+                      statut={<>Montant que vous avez saisi, négocié au-delà du minimum. Il retarde le début du chômage : voir la définition de l’<a href="/glossaire/#indemnite-supra-legale" className="underline">indemnité supra-légale</a>.</>}
                     />
                   )}
                 </div>
@@ -372,8 +442,11 @@ export default function LicenciementCalculator() {
                 {/* ARE Section */}
                 <div className="bg-white rounded-xl border-2 border-gray-200 p-6 mb-6">
                   <h4 className="text-lg font-bold text-gray-900 mb-4">
-                    Allocation chômage (ARE)
+                    Allocation chômage (ARE) : estimation sous conditions
                   </h4>
+                  <p className="text-sm text-gray-600 mb-4">
+                    L’allocation n’est pas une somme de rupture : elle est versée par France Travail, qui décide seul de vos droits après votre inscription.
+                  </p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-4">
                     <div>
                       <p className="text-sm text-gray-500">Montant journalier</p>
@@ -398,6 +471,10 @@ export default function LicenciementCalculator() {
                     <p className="text-xs text-gray-500">
                       SJR : {formatEuros(result.are.sjr)} · Formule : {result.are.formuleRetenue}
                     </p>
+                    <p className="mt-3 text-sm text-gray-700">
+                      <a href="/simulateur-chomage/apres-licenciement/" onClick={mesurePassage} data-passage-are className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline">Quand commencera mon indemnisation ?</a>
+                      <br />Le délai dépend des congés payés et du supra-légal, pas du préavis. Dans ce second calcul, saisissez l’indemnité de licenciement réellement perçue, sans le préavis ni les congés.
+                    </p>
                   </div>
                 </div>
 
@@ -410,23 +487,31 @@ export default function LicenciementCalculator() {
                     <div className="flex items-center gap-3">
                       <div className="w-3 h-3 rounded-full bg-secondary-500 shrink-0" />
                       <p className="text-sm text-gray-700">
-                        <strong>Jour 0 :</strong> Notification du licenciement
+                        <strong>Jour 0 :</strong> notification du licenciement (première présentation de la lettre){preavis === 'faute' ? ' ; le contrat prend fin sans préavis' : ''}
                       </p>
                     </div>
                     {result.preavisMois > 0 && (
                       <div className="flex items-center gap-3">
                         <div className="w-3 h-3 rounded-full bg-accent-500 shrink-0" />
                         <p className="text-sm text-gray-700">
-                          <strong>{result.preavisMois > 1 ? `Mois 1 à ${result.preavisMois}` : 'Mois 1'} :</strong> préavis ({result.preavisMois} mois)
+                          <strong>{result.preavisMois > 1 ? `Mois 1 à ${result.preavisMois}` : 'Mois 1'} :</strong> préavis de {result.preavisMois} mois, {preavis === 'travaille' ? 'travaillé et payé en salaire' : preavis === 'demande' ? 'non exécuté et non payé (dispense à votre demande)' : 'non travaillé, payé par l’indemnité compensatrice ; le contrat prend fin à son terme'}
                         </p>
                       </div>
                     )}
                     <div className="flex items-center gap-3">
                       <div className="w-3 h-3 rounded-full bg-gray-400 shrink-0" />
                       <p className="text-sm text-gray-700">
-                        <strong>+7 jours :</strong> Carence incompressible France Travail
+                        <strong>Fin du contrat, puis +7 jours :</strong> délai d’attente de France Travail
                       </p>
                     </div>
+                    {jc > 0 && (
+                      <div className="flex items-center gap-3">
+                        <div className="w-3 h-3 rounded-full bg-accent-600 shrink-0" />
+                        <p className="text-sm text-gray-700">
+                          <strong>+ différé congés payés :</strong> les congés payés à la rupture retardent aussi le premier versement ; le nombre de jours est calculé dans le simulateur chômage
+                        </p>
+                      </div>
+                    )}
                     {result.differeSpecifiqueJours > 0 && (
                       <div className="flex items-center gap-3">
                         <div className="w-3 h-3 rounded-full bg-accent-600 shrink-0" />
@@ -438,7 +523,7 @@ export default function LicenciementCalculator() {
                     <div className="flex items-center gap-3">
                       <div className="w-3 h-3 rounded-full bg-primary-500 shrink-0" />
                       <p className="text-sm text-gray-700">
-                        <strong>Après carence :</strong> début du versement de l'ARE ({formatEuros(result.are.allocationMensuelle)}/mois pendant {formatNombre(result.are.dureeMois)} mois)
+                        <strong>Après ces délais :</strong> début du versement de l'ARE, si France Travail ouvre vos droits ({formatEuros(result.are.allocationMensuelle)}/mois pendant {formatNombre(result.are.dureeMois)} mois)
                       </p>
                     </div>
                   </div>
@@ -460,7 +545,7 @@ export default function LicenciementCalculator() {
       {dessous && (
         <button type="button" aria-hidden="true" tabIndex={-1} onClick={handleCalcul}
           className="fixed inset-x-0 bottom-0 z-40 flex items-baseline justify-between gap-3 border-t border-primary-200 bg-primary-50 px-4 py-3 text-left shadow-lg lg:hidden">
-          <span className="text-sm font-medium text-gray-700">Total estimatif des indemnités</span>
+          <span className="text-sm font-medium text-gray-700">Total estimatif des sommes de rupture</span>
           <span className="tabular-nums text-xl font-bold text-primary-700">{formatEuros(result.totalIndemnites)}</span>
         </button>
       )}
