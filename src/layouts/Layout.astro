@@ -167,6 +167,7 @@ const ogImage = `${siteUrl}/og/${cheminOg || 'accueil'}.png`;
               <li><a href="/" class="text-primary-200 hover:text-white transition-colors">{en ? 'Severance calculator (French)' : 'Calculateur d’indemnité'}</a></li>
               <li><a href="/guides/" class="text-primary-200 hover:text-white transition-colors">{en ? 'Guides (French)' : 'Tous les guides'}</a></li>
               <li><a href="/faq/" class="text-primary-200 hover:text-white transition-colors">{en ? 'FAQ (French)' : 'Foire aux questions'}</a></li>
+              <li><a href="/glossaire/" class="text-primary-200 hover:text-white transition-colors">{en ? 'Glossary (French)' : 'Glossaire du licenciement'}</a></li>
             </ul>
           </div>
           <div>
@@ -207,6 +208,12 @@ const ogImage = `${siteUrl}/og/${cheminOg || 'accueil'}.png`;
             iconOpen.classList.toggle('hidden');
             iconClose.classList.toggle('hidden');
             btn.setAttribute('aria-expanded', String(!isOpen));
+          });
+          // Échap ferme le menu, depuis le bouton comme depuis ses liens, et rend le focus au bouton.
+          document.addEventListener('keydown', function(e) {
+            if (e.key !== 'Escape' || menu.classList.contains('hidden')) return;
+            menu.classList.add('hidden'); iconOpen.classList.remove('hidden'); iconClose.classList.add('hidden');
+            btn.setAttribute('aria-expanded', 'false'); btn.focus();
           });
         }
       });

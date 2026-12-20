@@ -11,6 +11,8 @@ const breadcrumbSchema = {
   ]
 };
 
+// Ancre de chaque terme (« Salaire de référence » → #salaire-de-reference) : le simulateur y renvoie.
+const ancre = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const terms = [
   {
     term: "Indemnité compensatrice de congés payés",
@@ -115,6 +117,10 @@ const terms = [
     definition: "La rupture conventionnelle est un mode de rupture amiable du contrat de travail a durée indeterminee, negocie entre l'employeur et le salarié. Elle ouvre droit a une indemnité au moins egale à l'indemnité légale de licenciement et permet de percevoir l'allocation chomage."
   },
   {
+    term: "Indemnité supra-légale",
+    definition: "L'indemnité supra-légale est la part de l'indemnité de rupture qui dépasse le minimum prévu par la loi : ce que l'employeur verse en plus de l'indemnité légale, par exemple après une négociation ou une transaction. Elle s'ajoute aux sommes de rupture et retarde le début de l'allocation chômage : France Travail applique un différé spécifique, égal à cette part divisée par 111,8 en 2026, dans la limite de 150 jours (75 jours pour un licenciement économique)."
+  },
+  {
     term: "Salaire de référence",
     definition: "Le salaire de référence est la base de calcul de l'indemnité de licenciement. Il correspond au montant le plus favorable entre la moyenne des 12 derniers mois de salaire brut et la moyenne des 3 derniers mois (avec prorata des primes annuelles)."
   },
@@ -191,12 +197,12 @@ import Bandeau from '../../components/Bandeau.astro';
   <section class="pt-2 pb-6">
     <p class="text-gray-700 leading-relaxed">{CITABLE_PAGE.glossaire}</p>
   </section>
-    <p class="text-gray-600 mb-8">Retrouvez les définitions des termes essentiels du droit du licenciement en France. Ce glossaire vous aide a comprendre les notions clés pour évaluer vos droits et vos indemnités.</p>
+    <p class="text-gray-600 mb-8">Retrouvez les définitions des termes essentiels du droit du licenciement en France. Ce glossaire vous aide à comprendre les notions clés pour évaluer vos droits et vos indemnités.</p>
 
     <div class="space-y-6">
       {terms.map((item) => (
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h2 class="text-lg font-semibold text-blue-700 mb-2">{item.term}</h2>
+          <h2 id={ancre(item.term)} class="scroll-mt-24 text-lg font-semibold text-blue-700 mb-2">{item.term}</h2>
           <p class="text-gray-600">{item.definition}</p>
         </div>
       ))}
