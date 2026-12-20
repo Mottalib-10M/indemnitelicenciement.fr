@@ -212,7 +212,7 @@ export default function LicenciementCalculator() {
     : moisAnc <= 120 ? `${ref} × 1/4 × ${formatAnciennete(0, moisAnc)}`
     : `${ref} × 1/4 × 10 ans + ${ref} × 1/3 × ${formatAnciennete(0, moisAnc - 120)}`;
   const calculPreavis = result.preavisMois > 0 ? `${ref} × ${result.preavisMois} mois` : undefined;
-  const noteCadre = cadre && result.preavisMois === 3 ? ' Trois mois : durée courante des conventions collectives pour les cadres ; la loi prévoit 1 ou 2 mois.' : '';
+  const noteCadre = cadre && result.preavisMois === 3 ? ' Trois mois est la durée courante des conventions collectives pour les cadres. La loi prévoit 1 ou 2 mois.' : '';
   const jc = parseInt(joursConges) || 0;
   const resultat = useRef<HTMLDivElement>(null);
   const handleCalcul = useCallback(() => {
@@ -422,13 +422,13 @@ export default function LicenciementCalculator() {
                       : result.preavisMois === 0 ? 'Avant 6 mois d’ancienneté, la durée du préavis vient de la convention collective ou de l’usage : elle n’est pas calculée ici.'
                       : preavis === 'travaille' ? `Salaire normal, versé chaque mois du préavis : il n’entre pas dans le total de rupture.${noteCadre}`
                       : preavis === 'demande' ? `Non due : la dispense vient de vous et l’employeur l’a acceptée (préavis de ${result.preavisMois} mois non payé).${noteCadre}`
-                      : `Versée parce que l’employeur vous dispense du préavis ; la date de fin du contrat ne change pas.${noteCadre}`}
+                      : `Versée parce que l’employeur vous dispense du préavis. La date de fin du contrat ne change pas.${noteCadre}`}
                   />
                   <ResultCard
                     title="Indemnité de congés payés"
                     amount={result.indemniteCongesPayes}
                     calcul={jc > 0 ? `${formatEuros(nb(salaireBrut) * 12)} × 10 % × ${jc}/30 jours` : undefined}
-                    statut="Due quel que soit le motif de la rupture, pour les jours acquis et non pris. Méthode du dixième ; le maintien de salaire s’applique s’il est plus favorable."
+                    statut="Due quel que soit le motif de la rupture, pour les jours acquis et non pris. Méthode du dixième. Le maintien de salaire s’applique s’il est plus favorable."
                   />
                   {result.indemniteSupraLegale > 0 && (
                     <ResultCard
@@ -487,14 +487,14 @@ export default function LicenciementCalculator() {
                     <div className="flex items-center gap-3">
                       <div className="w-3 h-3 rounded-full bg-secondary-500 shrink-0" />
                       <p className="text-sm text-gray-700">
-                        <strong>Jour 0 :</strong> notification du licenciement (première présentation de la lettre){preavis === 'faute' ? ' ; le contrat prend fin sans préavis' : ''}
+                        <strong>Jour 0 :</strong> notification du licenciement (première présentation de la lettre){preavis === 'faute' ? '. Le contrat prend fin sans préavis' : ''}
                       </p>
                     </div>
                     {result.preavisMois > 0 && (
                       <div className="flex items-center gap-3">
                         <div className="w-3 h-3 rounded-full bg-accent-500 shrink-0" />
                         <p className="text-sm text-gray-700">
-                          <strong>{result.preavisMois > 1 ? `Mois 1 à ${result.preavisMois}` : 'Mois 1'} :</strong> préavis de {result.preavisMois} mois, {preavis === 'travaille' ? 'travaillé et payé en salaire' : preavis === 'demande' ? 'non exécuté et non payé (dispense à votre demande)' : 'non travaillé, payé par l’indemnité compensatrice ; le contrat prend fin à son terme'}
+                          <strong>{result.preavisMois > 1 ? `Mois 1 à ${result.preavisMois}` : 'Mois 1'} :</strong> préavis de {result.preavisMois} mois, {preavis === 'travaille' ? 'travaillé et payé en salaire' : preavis === 'demande' ? 'non exécuté et non payé (dispense à votre demande)' : 'non travaillé, payé par l’indemnité compensatrice. Le contrat prend fin à son terme'}
                         </p>
                       </div>
                     )}
@@ -508,7 +508,7 @@ export default function LicenciementCalculator() {
                       <div className="flex items-center gap-3">
                         <div className="w-3 h-3 rounded-full bg-accent-600 shrink-0" />
                         <p className="text-sm text-gray-700">
-                          <strong>+ différé congés payés :</strong> les congés payés à la rupture retardent aussi le premier versement ; le nombre de jours est calculé dans le simulateur chômage
+                          <strong>+ différé congés payés :</strong> les congés payés à la rupture retardent aussi le premier versement. Le nombre de jours est calculé dans le simulateur chômage
                         </p>
                       </div>
                     )}
