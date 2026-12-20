@@ -250,3 +250,48 @@ describe('simulerLicenciement', () => {
     expect(result.indemniteLegale).toBe(4375);
   });
 });
+
+// Avis du testeur du 2026-12-20 : le seuil de huit mois et le sort du préavis.
+describe('avis du 2026-12-20 : postes séparés selon le sort du préavis', () => {
+  const base = { salaireBrutMensuel: 3000, ancienneteMois: 0, cadre: false, age: 35 };
+  it('non-cadre 3 000 €, 5 ans, dispense par l’employeur : 3 750 + 6 000 = 9 750', () => {
+    const r = simulerLicenciement({ ...base, ancienneteAnnees: 5 });
+    expect([r.indemniteLegale, r.indemniteCompensatricePreavis, r.salairePreavis, r.totalIndemnites]).toEqual([3750, 6000, 0, 9750]);
+    expect(r.modePreavis).toBe('dispense');
+  });
+  it('préavis travaillé : 6 000 € de salaire, hors total ; total = 3 750', () => {
+    const r = simulerLicenciement({ ...base, ancienneteAnnees: 5, preavis: 'travaille' });
+    expect([r.indemniteCompensatricePreavis, r.salairePreavis, r.totalIndemnites, r.preavisMois]).toEqual([0, 6000, 3750, 2]);
+  });
+  it('dispense demandée par le salarié : ni indemnité compensatrice ni salaire', () => {
+    const r = simulerLicenciement({ ...base, ancienneteAnnees: 5, preavis: 'demande' });
+    expect([r.indemniteCompensatricePreavis, r.salairePreavis, r.totalIndemnites]).toEqual([0, 0, 3750]);
+  });
+  it('faute grave ou lourde : ni indemnité légale ni préavis, les congés restent dus', () => {
+    const r = simulerLicenciement({ ...base, ancienneteAnnees: 5, preavis: 'faute', joursCongesAcquis: 10 });
+    expect([r.indemniteLegale, r.preavisMois, r.indemniteCompensatricePreavis, r.salairePreavis]).toEqual([0, 0, 0, 0]);
+    expect(r.eligible).toBe(false); expect(r.motifNonEligible).toMatch(/faute/);
+    expect(r.indemniteCongesPayes).toBe(1200); expect(r.totalIndemnites).toBe(1200);
+  });
+  it('7 mois : pas d’indemnité légale, 1 mois de préavis ; 8 mois : 500 + 3 000 = 3 500', () => {
+    const r7 = simulerLicenciement({ ...base, ancienneteAnnees: 0, ancienneteMois: 7 });
+    expect([r7.eligible, r7.indemniteLegale, r7.preavisMois, r7.totalIndemnites]).toEqual([false, 0, 1, 3000]);
+    const r8 = simulerLicenciement({ ...base, ancienneteAnnees: 0, ancienneteMois: 8 });
+    expect([r8.eligible, r8.indemniteLegale, r8.indemniteCompensatricePreavis, r8.totalIndemnites]).toEqual([true, 500, 3000, 3500]);
+  });
+  it('10 ans : 7 500 + 6 000 = 13 500 ; 10 ans et 1 mois : 7 500 + 3 000 × 1/3 × 1/12 = 7 583,33', () => {
+    expect(simulerLicenciement({ ...base, ancienneteAnnees: 10 }).totalIndemnites).toBe(13500);
+    const r = simulerLicenciement({ ...base, ancienneteAnnees: 10, ancienneteMois: 1 });
+    expect(r.indemniteLegale).toBe(7583.33); expect(r.totalIndemnites).toBe(13583.33);
+  });
+  it('exemples de service-public (F987) : 3 ans 6 mois à 1 500 € = 1 312,50 ; 12 ans 9 mois = 5 125', () => {
+    expect(calculateIndemniteLegale(1500, 3, 6)).toBe(1312.5);
+    expect(calculateIndemniteLegale(1500, 12, 9)).toBe(5125);
+  });
+  it('moyenne des 3 derniers mois plus favorable, congés et supra-légal : chaque poste séparé', () => {
+    const r = simulerLicenciement({ ...base, ancienneteAnnees: 5, salaireBrut3DerniersMois: 3600, joursCongesAcquis: 10, indemniteSupraLegale: 5000, preavis: 'travaille' });
+    expect(r.salaireReference).toBe(3600); expect(r.indemniteLegale).toBe(4500); expect(r.salairePreavis).toBe(7200);
+    expect(r.indemniteCongesPayes).toBe(1200); expect(r.totalIndemnites).toBe(4500 + 1200 + 5000);
+    expect(r.differeSpecifiqueJours).toBe(Math.floor(5000 / 111.8));
+  });
+});

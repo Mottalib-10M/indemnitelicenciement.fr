@@ -34,7 +34,18 @@ export interface LicenciementInput {
   joursCongesAcquis?: number;
   /** Salaire brut annuel (pour le calcul des congés payés) */
   salaireBrutAnnuel?: number;
+  /** Sort du préavis (service-public F2855). Par défaut : dispense décidée par l'employeur. */
+  preavis?: ModePreavis;
 }
+
+/**
+ * Sort du préavis, lu sur service-public.gouv.fr (fiche F2855, vérifiée le 7 août 2026) :
+ * - dispense : l'employeur dispense le salarié, qui perçoit l'indemnité compensatrice ;
+ * - travaille : le préavis est exécuté, payé en salaire (aucune indemnité de rupture) ;
+ * - demande : dispense demandée par le salarié et acceptée, l'indemnité n'est pas due ;
+ * - faute : faute grave ou lourde, ni préavis ni indemnité légale (fiche F987).
+ */
+export type ModePreavis = 'dispense' | 'travaille' | 'demande' | 'faute';
 
 export interface AREResult {
   /** Salaire journalier de référence */
@@ -62,8 +73,12 @@ export interface LicenciementResult {
   indemniteLegale: number;
   /** Durée du préavis en mois */
   preavisMois: number;
-  /** Indemnité compensatrice de préavis */
+  /** Indemnité compensatrice de préavis (0 si le préavis est travaillé ou non dû) */
   indemniteCompensatricePreavis: number;
+  /** Salaire versé pendant le préavis travaillé : un salaire, jamais compté dans le total de rupture */
+  salairePreavis: number;
+  /** Sort du préavis retenu */
+  modePreavis: ModePreavis;
   /** Indemnité compensatrice de congés payés */
   indemniteCongesPayes: number;
   /** Indemnité supra-légale */
@@ -279,9 +294,12 @@ export function simulerLicenciement(
   const ancienneteTotaleMois =
     input.ancienneteAnnees * 12 + input.ancienneteMois;
 
-  // Éligibilité : moins de 8 mois d'ancienneté, pas d'indemnité légale ; le
-  // préavis (dès 6 mois), les congés payés et l'ARE restent dus et se calculent.
-  const eligible = ancienneteTotaleMois >= INDEMNITE_LEGALE.ancienneteMinimumMois;
+  // Éligibilité : moins de 8 mois d'ancienneté ou faute grave ou lourde, pas d'indemnité légale.
+  // Les congés payés restent dus dans tous les cas (service-public F24661) ; le préavis dépend
+  // de son sort (ModePreavis) ; l'ARE est une estimation, décidée par France Travail.
+  const mode: ModePreavis = input.preavis ?? 'dispense';
+  const ancienneteSuffisante = ancienneteTotaleMois >= INDEMNITE_LEGALE.ancienneteMinimumMois;
+  const eligible = ancienneteSuffisante && mode !== 'faute';
 
   // Salaire de référence
   const salaireReference = calculateSalaireReference(
@@ -290,16 +308,17 @@ export function simulerLicenciement(
   );
 
   // Indemnité légale
-  const indemniteLegale = calculateIndemniteLegale(
+  const indemniteLegale = mode === 'faute' ? 0 : calculateIndemniteLegale(
     salaireReference,
     input.ancienneteAnnees,
     input.ancienneteMois
   );
 
   // PREAVIS
-  const preavisMois = calculatePreavis(input.ancienneteAnnees, input.cadre, input.ancienneteMois);
-  const indemniteCompensatricePreavis =
-    Math.round(salaireReference * preavisMois * 100) / 100;
+  const preavisMois = mode === 'faute' ? 0 : calculatePreavis(input.ancienneteAnnees, input.cadre, input.ancienneteMois);
+  const montantPreavis = Math.round(salaireReference * preavisMois * 100) / 100;
+  const indemniteCompensatricePreavis = mode === 'dispense' ? montantPreavis : 0;
+  const salairePreavis = mode === 'travaille' ? montantPreavis : 0;
 
   // Congés payés
   const salaireBrutAnnuel =
@@ -339,12 +358,16 @@ export function simulerLicenciement(
     ...(eligible
       ? {}
       : {
-          motifNonEligible: `Ancienneté insuffisante : ${ancienneteTotaleMois} mois (minimum requis : ${INDEMNITE_LEGALE.ancienneteMinimumMois} mois)`,
+          motifNonEligible: !ancienneteSuffisante
+            ? `Ancienneté insuffisante : ${ancienneteTotaleMois} mois (minimum requis : ${INDEMNITE_LEGALE.ancienneteMinimumMois} mois)`
+            : 'Licenciement pour faute grave ou lourde : l’indemnité légale n’est pas versée',
         }),
     salaireReference,
     indemniteLegale,
     preavisMois,
     indemniteCompensatricePreavis,
+    salairePreavis,
+    modePreavis: mode,
     indemniteCongesPayes,
     indemniteSupraLegale,
     totalIndemnites,
