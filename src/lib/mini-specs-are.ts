@@ -25,7 +25,7 @@ const B: Record<string, Builder> = {
     return {
       title: fr ? 'Quand tombera votre premier versement d’ARE' : 'When your first benefit payment arrives',
       cta: fr ? 'Simulateur chômage complet' : 'Full unemployment benefit calculator',
-      inputs: [salaire(l), anc(l, 8), { id: 'i', label: fr ? 'Indemnité de licenciement perçue' : 'Severance actually paid', def: 9000, unit: '€', max: 5000000 },
+      inputs: [salaire(l), anc(l, 8), { id: 'i', label: fr ? 'Indemnité de licenciement perçue (hors préavis et congés)' : 'Severance actually paid (excluding notice and holiday pay)', def: 9000, unit: '€', max: 5000000 },
         { id: 'c', label: fr ? 'Jours de congés non pris' : 'Untaken leave days', def: 10, unit: fr ? 'jours' : 'days', max: 60 },
         { id: 'k', label: fr ? 'Motif' : 'Grounds', def: 0, options: [{ value: '0', label: fr ? 'Licenciement pour motif personnel' : 'Personal grounds' }, { value: '1', label: fr ? 'Licenciement économique' : 'Economic redundancy' }] }],
       run: ({ s, a, i, c, k }) => {
