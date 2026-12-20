@@ -97,12 +97,15 @@ const fmtMois = (v: number) =>
         <tr class="border-b border-gray-200">
           <td class="py-2 pr-3 text-gray-700">
             Indemnité compensatrice de préavis
-            <span class="block text-xs text-gray-500">{preavisMois} mois pour un non-cadre, si dispense</span>
+            <span class="block text-xs text-gray-500">{preavisMois} mois pour un non-cadre. Hypothèse : préavis non travaillé, dispense décidée par l’employeur</span>
           </td>
           <td class="py-2 text-right font-semibold tabular-nums whitespace-nowrap">{euros(exemple * preavisMois)}</td>
         </tr>
         <tr>
-          <td class="py-2 pr-3 text-gray-900 font-semibold">Total hors congés payés</td>
+          <td class="py-2 pr-3 text-gray-900 font-semibold">
+            Total hors congés payés
+            <span class="block text-xs font-normal text-gray-500">avec cette hypothèse. Préavis travaillé ou dispense à votre demande : {euros(indemnite(exemple))}. Faute grave ou lourde : 0 €</span>
+          </td>
           <td class="py-2 text-right font-bold tabular-nums whitespace-nowrap">
             {euros(indemnite(exemple) + exemple * preavisMois)}
           </td>

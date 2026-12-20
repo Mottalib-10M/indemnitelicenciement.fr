@@ -101,16 +101,21 @@ export default function AreSimulator({ lang = 'fr' }: { lang?: Lang }) {
   const num = (n: number) => new Intl.NumberFormat(t.locale, { maximumFractionDigits: 0 }).format(n);
   const pct = (n: number) => new Intl.NumberFormat(t.locale, { style: 'percent', maximumFractionDigits: 1 }).format(n);
 
-  // Lien partagé : appliqué après le premier rendu, jamais pendant (RECETTE §17.5).
+  // Aucune saisie dans l'adresse (elle partirait dans la mesure d'audience et la provenance).
+  // Un ancien lien partagé (?s=…) est lu une fois puis l'adresse est nettoyée ; la reprise se fait par sessionStorage.
+  // Appliqué après le premier rendu, jamais pendant (RECETTE §17.5).
+  const lien = (x: S) => new URLSearchParams({ s: String(x.s), a: String(x.a), m: String(x.m), mo: x.mo, an: String(x.an), ind: String(x.ind), cp: String(x.cp), ins: String(x.ins), pr: x.pr ? '1' : '0', dt: x.dt, csg: x.csg, al: x.al ? '1' : '0', dr: x.dr ? '1' : '0' }).toString();
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search); if (!q.has('s')) return;
+    let q = new URLSearchParams(window.location.search);
+    if (q.has('s')) window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+    else { try { q = new URLSearchParams(sessionStorage.getItem('sim_are') || ''); } catch { /* stockage refusé */ } }
+    if (!q.has('s')) return;
     const n = (k: string, d: number) => { const x = Number(q.get(k)); return Number.isFinite(x) && q.has(k) ? x : d; };
     setV({ s: n('s', DEF.s), a: n('a', DEF.a), m: n('m', DEF.m), mo: (q.get('mo') as Motif) || DEF.mo, an: n('an', DEF.an), ind: n('ind', 0), cp: n('cp', 0), ins: n('ins', 0), pr: q.get('pr') === '1', dt: q.get('dt') === 'avant' ? 'avant' : 'apres', csg: (q.get('csg') as TauxCsg) || 'normal', al: q.get('al') === '1', dr: q.get('dr') === '1' });
   }, []);
   useEffect(() => {
     if (!touched.current) return;
-    const q = new URLSearchParams({ s: String(v.s), a: String(v.a), m: String(v.m), mo: v.mo, an: String(v.an), ind: String(v.ind), cp: String(v.cp), ins: String(v.ins), pr: v.pr ? '1' : '0', dt: v.dt, csg: v.csg, al: v.al ? '1' : '0', dr: v.dr ? '1' : '0' });
-    window.history.replaceState(null, '', `${window.location.pathname}?${q}`);
+    try { sessionStorage.setItem('sim_are', lien(v)); } catch { /* stockage refusé */ }
   }, [v]);
   const set = <K extends keyof S>(k: K) => (x: S[K]) => { touched.current = true; setV((o) => ({ ...o, [k]: x })); };
 
@@ -142,7 +147,7 @@ export default function AreSimulator({ lang = 'fr' }: { lang?: Lang }) {
     return () => io.disconnect();
   }, []);
   const copy = async (what: 'r' | 'l') => {
-    try { await navigator.clipboard.writeText(what === 'r' ? resume : window.location.href); setCopied(what); setTimeout(() => setCopied(''), 1500); } catch { /* presse-papiers refusé */ }
+    try { await navigator.clipboard.writeText(what === 'r' ? resume : `${window.location.origin}${window.location.pathname}?${lien(v)}`); setCopied(what); setTimeout(() => setCopied(''), 1500); } catch { /* presse-papiers refusé */ }
   };
 
   return (

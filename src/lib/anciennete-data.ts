@@ -60,7 +60,7 @@ export const ancienneteData: AncienneteEntry[] = [
     annees: 2,
     slug: '2',
     conseils: [
-      "À 2 ans d'ancienneté, votre préavis passe à 2 mois (non-cadre), ce qui augmente significativement votre indemnité compensatrice.",
+      "À 2 ans d'ancienneté, votre préavis passe à 2 mois (non-cadre), ce qui augmente significativement votre indemnité compensatrice si l'employeur vous dispense de l'exécuter.",
       "Vous franchissez un seuil important : le licenciement sans cause réelle et sérieuse ouvre droit à des dommages et intérêts devant les prud'hommes (barème Macron).",
       "Votre indemnité légale est encore modeste (1/2 mois de salaire). Tentez de négocier une indemnité supra-légale lors de l'entretien préalable.",
       "Vérifiez vos droits à la portabilité de la mutuelle : vous bénéficiez d'un maintien gratuit pouvant aller jusqu'à 12 mois.",
@@ -101,7 +101,7 @@ export const ancienneteData: AncienneteEntry[] = [
     conseils: [
       "5 ans d'ancienneté est un jalon important : votre indemnité légale représente 1,25 mois de salaire brut, soit un montant non négligeable.",
       "En cas de licenciement sans cause réelle et sérieuse, le barème Macron prévoit entre 1,5 et 6 mois de salaire de dommages et intérêts.",
-      "Vous avez droit à 2 mois de préavis (non-cadre) ou 3 mois (cadre). L'indemnité compensatrice de préavis s'ajoute à l'indemnité de licenciement.",
+      "Vous avez droit à 2 mois de préavis (non-cadre) ou 3 mois (cadre). L'indemnité compensatrice de préavis s'ajoute à l'indemnité de licenciement si l'employeur vous dispense de l'exécuter ; un préavis travaillé est payé en salaire.",
       "Pensez à négocier : avec 5 ans d'ancienneté, l'employeur a intérêt à trouver un accord amiable pour éviter un contentieux prud'homal.",
     ],
     profilType: "Salarié confirmé avec une bonne connaissance de l'entreprise et de son secteur. Profil fréquent pour les premiers licenciements économiques ou les réorganisations.",
@@ -153,7 +153,7 @@ export const ancienneteData: AncienneteEntry[] = [
     conseils: [
       "À 9 ans d'ancienneté, votre indemnité légale atteint 2,25 mois de salaire. Vous approchez du seuil des 10 ans où le taux augmente.",
       "Vérifiez si des mois supplémentaires ne vous feraient pas franchir le cap des 10 ans (taux de 1/3 au lieu de 1/4 par année au-delà).",
-      "Votre position est forte pour négocier : ancienneté conséquente, risque prud'homal élevé pour l'employeur, indemnité de préavis de 2 mois minimum.",
+      "Votre position est forte pour négocier : ancienneté conséquente, risque prud'homal élevé pour l'employeur, indemnité de préavis de 2 mois minimum si l'employeur vous en dispense.",
       "Conservez précieusement vos bulletins de salaire des 12 derniers mois et des 3 derniers mois : ils sont essentiels pour le calcul du salaire de référence.",
     ],
     profilType: "Salarié très expérimenté, à l'approche du seuil des 10 ans. Souvent dans une position de cadre intermédiaire ou de technicien spécialisé.",

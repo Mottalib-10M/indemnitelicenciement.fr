@@ -47,7 +47,7 @@ const faq1Answer = entry.annees <= 10
 const faq2Question = `Quelle est la durée du préavis après ${entry.annees} ${ans} d'ancienneté ?`;
 const faq2Answer = entry.annees < 2
   ? `Avec ${entry.annees} an(s) d'ancienneté, le préavis de licenciement est de 1 mois pour les salariés non-cadres (article L1234-1 du Code du travail). Les cadres bénéficient généralement d'un préavis de 3 mois selon leur convention collective. L'employeur peut dispenser le salarié d'exécuter le préavis moyennant le versement d'une indemnité compensatrice égale au salaire brut.`
-  : `Avec ${entry.annees} ${ans} d'ancienneté, le préavis de licenciement est de 2 mois pour les salariés non-cadres et de 3 mois pour les cadres (article L1234-1 du Code du travail). L'indemnité compensatrice de préavis représente donc 2 à 3 mois de salaire brut supplémentaires, qui s'ajoutent à l'indemnité légale de licenciement.`;
+  : `Avec ${entry.annees} ${ans} d'ancienneté, le préavis de licenciement est de 2 mois pour les salariés non-cadres et de 3 mois pour les cadres (article L1234-1 du Code du travail). L'indemnité compensatrice de préavis représente donc 2 à 3 mois de salaire brut supplémentaires, qui s'ajoutent à l'indemnité légale de licenciement lorsque l'employeur dispense le salarié d'exécuter le préavis. Un préavis travaillé est payé en salaire, mois après mois. Cette indemnité n'est pas due si la dispense est demandée par le salarié, ni en cas de faute grave ou lourde.`;
 
 const faq3Question = `L'indemnité de licenciement après ${entry.annees} ${ans} est-elle imposable ?`;
 const faq3Answer = `L'indemnité légale de licenciement après ${entry.annees} ${ans} est intégralement exonérée d'impôt sur le revenu et de cotisations sociales. Seule la part supra-légale (montant négocié au-delà du minimum légal) peut être soumise à l'impôt, dans la limite du plus élevé entre 2 fois la rémunération brute annuelle et 50 % de l'indemnité totale, sans pouvoir dépasser 6 fois le plafond annuel de la Sécurité sociale (288 360 € en 2026). L'indemnité compensatrice de préavis est en revanche imposable comme un salaire.`;
@@ -195,8 +195,8 @@ import AnalyseAnciennete from '../components/AnalyseAnciennete.astro';
           <tr class="bg-primary-700 text-white">
             <th class="px-4 py-3 text-left text-sm font-semibold rounded-tl-xl">Salaire brut mensuel</th>
             <th class="px-4 py-3 text-right text-sm font-semibold">Indemnité légale</th>
-            <th class="px-4 py-3 text-right text-sm font-semibold">Préavis</th>
-            <th class="px-4 py-3 text-right text-sm font-semibold rounded-tr-xl">Total estimé</th>
+            <th class="px-4 py-3 text-right text-sm font-semibold">Préavis non travaillé, dispense décidée par l’employeur</th>
+            <th class="px-4 py-3 text-right text-sm font-semibold rounded-tr-xl">Total estimé dans ce cas*</th>
           </tr>
         </thead>
         <tbody>
@@ -215,6 +215,14 @@ import AnalyseAnciennete from '../components/AnalyseAnciennete.astro';
     <p class="text-xs text-gray-500 mt-3">
       * Indemnité légale + indemnité compensatrice de préavis (non-cadre). Hors congés payés et indemnité supra-légale.
       Barème 2026, article R1234-2 du Code du travail.
+    </p>
+    <p class="text-sm text-gray-700 mt-3">
+      <strong>Hypothèse du total :</strong> préavis « Non travaillé, dispense décidée par l’employeur », le choix par défaut
+      du simulateur ci-dessus. Le préavis n’est payé en indemnité que si l’employeur vous en dispense.
+      Avec un préavis « Travaillé jusqu’à son terme », il est versé en salaire chaque mois et n’entre pas dans le total de
+      rupture, qui se limite alors à la colonne « Indemnité légale ». Avec une « Dispense à ma demande, acceptée par
+      l’employeur », l’indemnité de préavis n’est pas due : le total est aussi l’indemnité légale seule. En cas de faute
+      grave ou lourde, il n’y a ni indemnité légale ni préavis ; seuls les congés payés acquis restent dus.
     </p>
   </section>
 
