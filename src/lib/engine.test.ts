@@ -308,3 +308,15 @@ describe('mini-simulateurs : hypothèse du préavis affichée (5 ans, 2 500 €)
     }
   });
 });
+
+// Test naïf du 2026-12-21 : le calculateur part d'un préavis travaillé, le gros chiffre est l'indemnité légale seule.
+describe('test naïf du 2026-12-21 : indemnité seule par défaut, ARE cohérente', () => {
+  it('2 400 €, 12 ans, préavis travaillé : indemnité 7 600 €, aucun préavis payé dans le total', () => {
+    const r = simulerLicenciement({ salaireBrutMensuel: 2400, ancienneteAnnees: 12, ancienneteMois: 0, cadre: false, age: 45, preavis: 'travaille' });
+    expect([r.indemniteLegale, r.indemniteCompensatricePreavis, r.totalIndemnites]).toEqual([7600, 0, 7600]);
+  });
+  it('ARE : 1 800 € brut → 1 112,70 €/mois ; 3 000 € (valeurs par défaut) → 1 686,60 €/mois', () => {
+    expect(calculateARE(1800, 913, 24).allocationMensuelle).toBeCloseTo(1112.7, 2);
+    expect(calculateARE(3000, 1826, 35).allocationMensuelle).toBeCloseTo(1686.6, 2);
+  });
+});

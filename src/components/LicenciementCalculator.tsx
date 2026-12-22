@@ -162,7 +162,7 @@ export default function LicenciementCalculator() {
   const [age, setAge] = useState('35');
   const [supraLegale, setSupraLegale] = useState('0');
   const [joursConges, setJoursConges] = useState('0');
-  const [preavis, setPreavis] = useState<ModePreavis>('dispense');
+  const [preavis, setPreavis] = useState<ModePreavis>('travaille');
   // Retour sur la page : les champs reviennent. Ils sont gardés dans le navigateur le temps de la
   // session (sessionStorage), jamais dans l'adresse ni dans une mesure. Lus après le premier rendu.
   const premier = useRef(true);
@@ -390,18 +390,24 @@ export default function LicenciementCalculator() {
                 {/* Summary Card */}
                 <div className="bg-gradient-to-r from-primary-700 to-primary-600 rounded-xl p-5 text-white mb-5 shadow-lg">
                   <p className="text-primary-100 text-sm font-medium">
-                    Total estimatif des sommes de rupture
+                    Indemnité légale de licenciement
                   </p>
                   <p className="text-4xl font-bold mt-2">
-                    {formatEuros(result.totalIndemnites)}
+                    {formatEuros(result.indemniteLegale)}
                   </p>
                   <p className="text-primary-200 text-sm mt-2">
                     <a href="/glossaire/#salaire-de-reference" className="underline text-primary-100 hover:text-white">Salaire de référence</a> retenu : {formatEuros(result.salaireReference)}/mois
                     {' · '}Ancienneté : {formatAnciennete(parseInt(ancienneteAnnees) || 0, parseInt(ancienneteMois) || 0)}
                   </p>
-                  <p data-total-contenu className="text-primary-100 text-xs mt-2">
-                    Ce total additionne l’indemnité de licenciement, l’indemnité compensatrice de préavis, les congés payés et le supra-légal. Le salaire d’un préavis travaillé et l’allocation chômage n’y entrent pas.
-                  </p>
+                  {/* Le gros chiffre est l'indemnité seule ; préavis payé, congés et supra-légal viennent à part, seulement s'ils sont dus (test naïf du 2026-12-21). */}
+                  {result.totalIndemnites !== result.indemniteLegale && (
+                    <p data-total-contenu className="text-primary-100 text-sm mt-2">
+                      {result.indemniteCompensatricePreavis > 0 && <>En plus, préavis non travaillé payé (dispense de l’employeur) : {formatEuros(result.indemniteCompensatricePreavis)}.<br /></>}
+                      {result.indemniteCongesPayes > 0 && <>En plus, congés payés non pris : {formatEuros(result.indemniteCongesPayes)}.<br /></>}
+                      {result.indemniteSupraLegale > 0 && <>En plus, supra-légal saisi : {formatEuros(result.indemniteSupraLegale)}.<br /></>}
+                      Total des sommes de rupture : {formatEuros(result.totalIndemnites)}
+                    </p>
+                  )}
                 </div>
 
                 {/* Detailed Results */}
@@ -545,8 +551,8 @@ export default function LicenciementCalculator() {
       {dessous && (
         <button type="button" aria-hidden="true" tabIndex={-1} onClick={handleCalcul}
           className="fixed inset-x-0 bottom-0 z-40 flex items-baseline justify-between gap-3 border-t border-primary-200 bg-primary-50 px-4 py-3 text-left shadow-lg lg:hidden">
-          <span className="text-sm font-medium text-gray-700">Total estimatif des sommes de rupture</span>
-          <span className="tabular-nums text-xl font-bold text-primary-700">{formatEuros(result.totalIndemnites)}</span>
+          <span className="text-sm font-medium text-gray-700">Indemnité légale de licenciement</span>
+          <span className="tabular-nums text-xl font-bold text-primary-700">{formatEuros(result.indemniteLegale)}</span>
         </button>
       )}
     </div>

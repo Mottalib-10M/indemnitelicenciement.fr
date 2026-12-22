@@ -9,7 +9,7 @@ const salaire = (def = 3000) => ({ id: 's', label: 'Salaire brut mensuel moyen',
 const annees = (def = 8) => ({ id: 'a', label: 'Ancienneté en années', def, unit: 'ans', max: 50, decimals: 1 });
 const S = (s: number, a: number, o: Partial<Parameters<typeof simulerLicenciement>[0]> = {}) => simulerLicenciement({ salaireBrutMensuel: s, ancienneteAnnees: Math.floor(a), ancienneteMois: Math.round((a % 1) * 12), cadre: false, age: 40, joursCongesAcquis: 10, salaireBrutAnnuel: s * 12, ...o });
 
-/** Même hypothèse que le simulateur principal et les pages par ancienneté (sort du préavis par défaut du moteur). */
+/** Même hypothèse que les pages par ancienneté (sort du préavis par défaut du moteur : dispense de l’employeur). */
 const HYP = 'Hypothèse : préavis non travaillé, dispense décidée par l’employeur. Préavis travaillé ou dispense à votre demande : comptez le total sans préavis.';
 const avecPreavis = 'Total, préavis non travaillé et congés';
 const sansPreavis = 'Total sans préavis, congés compris';
